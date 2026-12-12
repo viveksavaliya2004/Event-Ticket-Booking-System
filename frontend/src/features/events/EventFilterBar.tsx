@@ -1,8 +1,6 @@
-import { Filter, Search, X } from 'lucide-react';
+import { Calendar, IndianRupee, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useState, type JSX } from 'react';
 import { Button } from '../../components/Button';
-import { Input } from '../../components/Input';
-import { Select } from '../../components/Select';
 import type { EventSearchFilters } from '../../services/eventsApi';
 
 interface EventFilterBarProps {
@@ -10,15 +8,6 @@ interface EventFilterBarProps {
   onChange: (next: EventSearchFilters) => void;
   onClear: () => void;
 }
-
-const CATEGORY_OPTIONS = [
-  { value: '', label: 'All categories' },
-  { value: 'CONCERT', label: 'Concert' },
-  { value: 'CONFERENCE', label: 'Conference' },
-  { value: 'SPORTS', label: 'Sports' },
-  { value: 'THEATRE', label: 'Theatre' },
-  { value: 'OTHER', label: 'Other' },
-];
 
 const SORT_OPTIONS = [
   { value: 'startsAt:asc', label: 'Soonest first' },
@@ -29,50 +18,90 @@ const SORT_OPTIONS = [
 ];
 
 export function EventFilterBar({ filters, onChange, onClear }: EventFilterBarProps): JSX.Element {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const hasActiveFilters = Boolean(
-    filters.name ||
-    filters.venue ||
-    filters.category ||
-    filters.dateFrom ||
-    filters.dateTo ||
-    filters.minPrice ||
+  const advancedFilterCount = [
+    filters.venue,
+    filters.dateFrom,
+    filters.dateTo,
+    filters.minPrice,
     filters.maxPrice,
-  );
+  ].filter(Boolean).length;
 
+  const [showAdvanced, setShowAdvanced] = useState(advancedFilterCount > 0);
+
+  const hasAnyFilter = Boolean(filters.name || filters.category || advancedFilterCount > 0);
   const currentSortValue = `${filters.sort ?? 'startsAt'}:${filters.order ?? 'asc'}`;
 
   return (
     <section
       aria-label="Search and filter events"
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+      className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex-1">
-          <Input
-            label="Search by event name"
+      {/* Primary compact bar */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <label htmlFor="event-search-name" className="sr-only">
+            Search by event name
+          </label>
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            id="event-search-name"
             type="search"
-            placeholder="e.g. Arijit, Summit, Marathon..."
+            placeholder="Search events by name (e.g. Arijit, Summit, Marathon)..."
             value={filters.name ?? ''}
             onChange={(e) => {
               onChange({ ...filters, name: e.target.value, page: 1 });
             }}
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/20"
           />
         </div>
-        <div className="flex items-center gap-2">
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-[165px] flex-1 sm:flex-initial">
+            <label htmlFor="event-sort-select" className="sr-only">
+              Sort by
+            </label>
+            <select
+              id="event-sort-select"
+              value={currentSortValue}
+              onChange={(e) => {
+                const [sort, order] = e.target.value.split(':') as [
+                  'startsAt' | 'price' | 'name',
+                  'asc' | 'desc',
+                ];
+                onChange({ ...filters, sort, order, page: 1 });
+              }}
+              className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <Button
-            variant="secondary"
-            className="sm:hidden"
+            variant={showAdvanced || advancedFilterCount > 0 ? 'primary' : 'secondary'}
             onClick={() => {
-              setMobileOpen((prev) => !prev);
+              setShowAdvanced((prev) => !prev);
             }}
+            aria-expanded={showAdvanced}
+            className="rounded-xl"
           >
-            <Filter className="h-4 w-4" aria-hidden="true" />
-            Filters
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <span>Filters</span>
+            {advancedFilterCount > 0 && (
+              <span className="ml-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white/20 px-1.5 text-xs font-semibold">
+                {advancedFilterCount}
+              </span>
+            )}
           </Button>
-          {hasActiveFilters && (
-            <Button variant="ghost" onClick={onClear}>
+
+          {hasAnyFilter && (
+            <Button variant="ghost" onClick={onClear} className="rounded-xl text-slate-600">
               <X className="h-4 w-4" aria-hidden="true" />
               Clear
             </Button>
@@ -80,86 +109,110 @@ export function EventFilterBar({ filters, onChange, onClear }: EventFilterBarPro
         </div>
       </div>
 
-      <div
-        className={`mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 ${
-          mobileOpen ? 'grid' : 'hidden sm:grid'
-        }`}
-      >
-        <Input
-          label="Venue"
-          placeholder="City or venue"
-          value={filters.venue ?? ''}
-          onChange={(e) => {
-            onChange({ ...filters, venue: e.target.value, page: 1 });
-          }}
-        />
-        <Select
-          label="Category"
-          options={CATEGORY_OPTIONS}
-          value={filters.category ?? ''}
-          onChange={(e) => {
-            onChange({
-              ...filters,
-              category: e.target.value as EventSearchFilters['category'],
-              page: 1,
-            });
-          }}
-        />
-        <Input
-          label="From date"
-          type="date"
-          value={filters.dateFrom ?? ''}
-          onChange={(e) => {
-            onChange({ ...filters, dateFrom: e.target.value, page: 1 });
-          }}
-        />
-        <Input
-          label="To date"
-          type="date"
-          value={filters.dateTo ?? ''}
-          onChange={(e) => {
-            onChange({ ...filters, dateTo: e.target.value, page: 1 });
-          }}
-        />
-        <Input
-          label="Min price (₹)"
-          type="number"
-          min="0"
-          placeholder="0"
-          value={filters.minPrice ?? ''}
-          onChange={(e) => {
-            onChange({ ...filters, minPrice: e.target.value, page: 1 });
-          }}
-        />
-        <Input
-          label="Max price (₹)"
-          type="number"
-          min="0"
-          placeholder="5000"
-          value={filters.maxPrice ?? ''}
-          onChange={(e) => {
-            onChange({ ...filters, maxPrice: e.target.value, page: 1 });
-          }}
-        />
-        <Select
-          label="Sort by"
-          options={SORT_OPTIONS}
-          value={currentSortValue}
-          onChange={(e) => {
-            const [sort, order] = e.target.value.split(':') as [
-              'startsAt' | 'price' | 'name',
-              'asc' | 'desc',
-            ];
-            onChange({ ...filters, sort, order, page: 1 });
-          }}
-        />
-        <div className="flex items-end">
-          <div className="flex min-h-[44px] w-full items-center gap-2 rounded-lg bg-slate-50 px-3 text-xs text-slate-600">
-            <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-            <span>Showing upcoming events only</span>
+      {/* Collapsible advanced filter drawer */}
+      {showAdvanced && (
+        <div className="mt-3 grid gap-3 rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label
+              htmlFor="filter-venue"
+              className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-600"
+            >
+              <MapPin className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              Venue or city
+            </label>
+            <input
+              id="filter-venue"
+              type="text"
+              placeholder="e.g. Mumbai"
+              value={filters.venue ?? ''}
+              onChange={(e) => {
+                onChange({ ...filters, venue: e.target.value, page: 1 });
+              }}
+              className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-date-from"
+              className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-600"
+            >
+              <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              From date
+            </label>
+            <input
+              id="filter-date-from"
+              type="date"
+              value={filters.dateFrom ?? ''}
+              onChange={(e) => {
+                onChange({ ...filters, dateFrom: e.target.value, page: 1 });
+              }}
+              className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-date-to"
+              className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-600"
+            >
+              <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              To date
+            </label>
+            <input
+              id="filter-date-to"
+              type="date"
+              value={filters.dateTo ?? ''}
+              onChange={(e) => {
+                onChange({ ...filters, dateTo: e.target.value, page: 1 });
+              }}
+              className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-min-price"
+              className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-600"
+            >
+              <IndianRupee className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              Min price
+            </label>
+            <input
+              id="filter-min-price"
+              type="number"
+              min="0"
+              placeholder="0"
+              value={filters.minPrice ?? ''}
+              onChange={(e) => {
+                onChange({ ...filters, minPrice: e.target.value, page: 1 });
+              }}
+              className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-max-price"
+              className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-600"
+            >
+              <IndianRupee className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              Max price
+            </label>
+            <input
+              id="filter-max-price"
+              type="number"
+              min="0"
+              placeholder="5000"
+              value={filters.maxPrice ?? ''}
+              onChange={(e) => {
+                onChange({ ...filters, maxPrice: e.target.value, page: 1 });
+              }}
+              className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+            />
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

@@ -152,6 +152,12 @@ describe('Auth pages, EventsPage, Header, Pagination, and Utils', () => {
       expect(searchSpy).toHaveBeenCalledWith(expect.objectContaining({ category: 'CONCERT' }));
     });
 
+    await user.click(screen.getByRole('button', { name: /^filters$/i }));
+    await user.type(screen.getByLabelText(/venue or city/i), 'Mumbai');
+    await waitFor(() => {
+      expect(searchSpy).toHaveBeenCalledWith(expect.objectContaining({ venue: 'Mumbai' }));
+    });
+
     await user.type(screen.getByLabelText(/search by event name/i), 'rock');
     await waitFor(() => {
       expect(searchSpy).toHaveBeenCalled();
