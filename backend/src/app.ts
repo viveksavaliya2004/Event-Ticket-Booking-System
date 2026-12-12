@@ -6,6 +6,7 @@ import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
 import { swaggerSpec } from './config/swagger.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { authRouter } from './routes/authRoutes.js';
 import { healthRouter } from './routes/healthRoutes.js';
 
 export function createApp(): Express {
@@ -25,7 +26,7 @@ export function createApp(): Express {
 
   const globalLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: env.NODE_ENV === 'test' ? 10000 : 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -40,6 +41,7 @@ export function createApp(): Express {
   app.use('/api', globalLimiter);
 
   app.use('/api/health', healthRouter);
+  app.use('/api/auth', authRouter);
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   app.get('/api/docs.json', (_req: Request, res: Response) => {
     res.json(swaggerSpec);
