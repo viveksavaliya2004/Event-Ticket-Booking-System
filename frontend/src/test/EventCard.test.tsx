@@ -32,6 +32,7 @@ describe('EventCard', () => {
 
     expect(screen.getByText('Indie Concert Night')).toBeInTheDocument();
     expect(screen.getByText('Only 5 left')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '5');
     expect(screen.getByRole('link', { name: 'Book Tickets' })).toBeInTheDocument();
   });
 

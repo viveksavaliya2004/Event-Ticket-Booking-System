@@ -43,10 +43,10 @@ export function Header(): JSX.Element {
           to={user ? '/events' : '/'}
           className="flex items-center gap-2 font-heading text-lg font-bold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-white shadow-sm">
             <Ticket className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span>EventBook</span>
+          <span className="tracking-tight">ApnaBooking</span>
         </Link>
 
         {/* Desktop navigation */}

@@ -145,6 +145,12 @@ describe('Auth pages, EventsPage, Header, Pagination, and Utils', () => {
     await screen.findByText('Network down');
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await screen.findByText('Jazz Evening');
+    expect(screen.getByText('1 event found')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Concerts' }));
+    await waitFor(() => {
+      expect(searchSpy).toHaveBeenCalledWith(expect.objectContaining({ category: 'CONCERT' }));
+    });
 
     await user.type(screen.getByLabelText(/search by event name/i), 'rock');
     await waitFor(() => {

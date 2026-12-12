@@ -1,4 +1,4 @@
-# EventBook — Event Ticket Booking System
+# ApnaBooking — Event Ticket Booking System
 
 A full-stack, production-quality **Event Ticket Booking System** built with React, TypeScript, Express, Prisma, and PostgreSQL using strict Test-Driven Development (Red-Green-Refactor) and clean layered architecture.
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import App from './App';
 
 describe('App foundation', () => {
-  it('renders header navigation and landing heading', () => {
+  it('renders ApnaBooking header, category explorer, and landing heading', () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -18,7 +18,9 @@ describe('App foundation', () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByText('EventBook')).toBeInTheDocument();
+    expect(screen.getByText('ApnaBooking')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /explore by category/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /why apnabooking/i })).toBeInTheDocument();
   });
 });

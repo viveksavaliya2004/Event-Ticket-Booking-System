@@ -168,6 +168,28 @@ export function EventDetailsPage(): JSX.Element {
               )}
             </div>
 
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  event.isSoldOut
+                    ? 'bg-danger-600'
+                    : event.availableSeats <= 10
+                      ? 'bg-accent-500'
+                      : 'bg-success-600'
+                }`}
+                style={{
+                  width: `${String(
+                    event.totalSeats > 0
+                      ? Math.min(
+                          100,
+                          Math.max(0, Math.round((event.availableSeats / event.totalSeats) * 100)),
+                        )
+                      : 0,
+                  )}%`,
+                }}
+              />
+            </div>
+
             <div className="mt-6 border-t border-slate-100 pt-5">
               <label htmlFor="ticket-qty" className="block text-sm font-medium text-slate-800">
                 Number of tickets
@@ -213,13 +235,43 @@ export function EventDetailsPage(): JSX.Element {
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
+
+              {!isDisabled && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Quick ticket presets">
+                  {[1, 2, 4, 6].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      disabled={preset > event.availableSeats}
+                      onClick={() => {
+                        setTickets(preset);
+                      }}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                        effectiveTickets === preset
+                          ? 'border-brand-600 bg-brand-50 text-brand-700'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {preset} {preset === 1 ? 'ticket' : 'tickets'}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="mt-5 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-              <span className="text-sm font-medium text-slate-700">Total amount</span>
-              <span className="font-heading text-xl font-bold text-slate-900">
-                {formatCurrencyINR(estimatedTotal)}
-              </span>
+            <div className="mt-5 space-y-1.5 rounded-xl bg-slate-50 px-4 py-3">
+              <div className="flex items-center justify-between text-xs text-slate-600">
+                <span>
+                  {effectiveTickets} × {formatCurrencyINR(event.ticketPrice)}
+                </span>
+                <span>{formatCurrencyINR(estimatedTotal)}</span>
+              </div>
+              <div className="flex items-center justify-between border-t border-slate-200/70 pt-1.5">
+                <span className="text-sm font-medium text-slate-700">Total amount</span>
+                <span className="font-heading text-xl font-bold text-slate-900">
+                  {formatCurrencyINR(estimatedTotal)}
+                </span>
+              </div>
             </div>
 
             <Button

@@ -105,8 +105,12 @@ describe('Booking flows and route guards', () => {
 
     await screen.findByRole('heading', { name: 'Tech Summit' });
     await user.click(screen.getByRole('button', { name: 'Increase ticket quantity' }));
-    expect(screen.getByText('₹1,000.00')).toBeInTheDocument();
+    expect(screen.getAllByText('₹1,000.00').length).toBeGreaterThanOrEqual(1);
 
+    await user.click(screen.getByRole('button', { name: '4 tickets' }));
+    expect(screen.getAllByText('₹2,000.00').length).toBeGreaterThanOrEqual(1);
+
+    await user.click(screen.getByRole('button', { name: '2 tickets' }));
     await user.click(screen.getByRole('button', { name: 'Book Tickets' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 

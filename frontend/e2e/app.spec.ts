@@ -11,6 +11,7 @@ test.describe('Event Ticket Booking End-to-End', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await expect(page.getByText('ApnaBooking').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /book live experiences/i })).toBeVisible();
     await page.screenshot({ path: path.join(screenshotsDir, '01-landing.png'), fullPage: true });
 
@@ -28,7 +29,8 @@ test.describe('Event Ticket Booking End-to-End', () => {
       fullPage: false,
     });
 
-    // Search & filter
+    // Quick category filter chip + search
+    await page.getByRole('button', { name: 'Concerts' }).click();
     await page.getByLabel(/search by event name/i).fill('Arijit');
     await expect(page.getByText('Arijit Singh Live in Concert')).toBeVisible();
 

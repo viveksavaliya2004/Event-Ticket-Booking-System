@@ -2,7 +2,7 @@ import { Calendar, MapPin, Ticket } from 'lucide-react';
 import type { JSX } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/Badge';
-import type { EventItem } from '../../types/api';
+import type { EventCategory, EventItem } from '../../types/api';
 import {
   formatCategoryLabel,
   formatCurrencyINR,
@@ -13,6 +13,14 @@ interface EventCardProps {
   event: EventItem;
 }
 
+const CATEGORY_GRADIENTS: Record<EventCategory, string> = {
+  CONCERT: 'from-indigo-600 via-brand-600 to-violet-600',
+  CONFERENCE: 'from-sky-600 via-blue-600 to-indigo-600',
+  SPORTS: 'from-emerald-600 via-teal-600 to-cyan-600',
+  THEATRE: 'from-rose-600 via-pink-600 to-amber-500',
+  OTHER: 'from-slate-700 via-indigo-700 to-slate-900',
+};
+
 export function EventCard({ event }: EventCardProps): JSX.Element {
   const isBookDisabled = event.hasStarted || event.isSoldOut;
   const disabledReason = event.hasStarted
@@ -21,9 +29,22 @@ export function EventCard({ event }: EventCardProps): JSX.Element {
       ? 'Sold out — no seats available'
       : undefined;
 
+  const availabilityPct =
+    event.totalSeats > 0
+      ? Math.min(100, Math.max(0, Math.round((event.availableSeats / event.totalSeats) * 100)))
+      : 0;
+
+  const barColor = event.isSoldOut
+    ? 'bg-danger-600'
+    : event.availableSeats <= 10 || availabilityPct <= 20
+      ? 'bg-accent-500'
+      : 'bg-success-600';
+
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-indigo-600 via-brand-600 to-violet-600">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+      <div
+        className={`relative h-44 w-full overflow-hidden bg-gradient-to-br ${CATEGORY_GRADIENTS[event.category]}`}
+      >
         {event.imageUrl ? (
           <img
             src={event.imageUrl}
@@ -32,12 +53,12 @@ export function EventCard({ event }: EventCardProps): JSX.Element {
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-white/80">
+          <div className="flex h-full w-full items-center justify-center text-white/85">
             <Ticket className="h-12 w-12" aria-hidden="true" />
           </div>
         )}
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          <Badge tone="brand" className="bg-white/95 backdrop-blur">
+          <Badge tone="brand" className="bg-white/95 shadow-xs backdrop-blur">
             {formatCategoryLabel(event.category)}
           </Badge>
           {event.hasStarted && <Badge tone="neutral">Started</Badge>}
@@ -64,21 +85,37 @@ export function EventCard({ event }: EventCardProps): JSX.Element {
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
-          <div>
-            <p className="text-xs text-slate-500">Price per ticket</p>
-            <p className="font-heading text-lg font-bold text-slate-900">
-              {formatCurrencyINR(event.ticketPrice)}
-            </p>
+        <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500">Price per ticket</p>
+              <p className="font-heading text-lg font-bold text-slate-900">
+                {formatCurrencyINR(event.ticketPrice)}
+              </p>
+            </div>
+            <div className="text-right">
+              {event.isSoldOut ? (
+                <Badge tone="danger">0 seats left</Badge>
+              ) : event.availableSeats <= 10 ? (
+                <Badge tone="warning">Only {event.availableSeats} left</Badge>
+              ) : (
+                <Badge tone="success">{event.availableSeats} seats left</Badge>
+              )}
+            </div>
           </div>
-          <div className="text-right">
-            {event.isSoldOut ? (
-              <Badge tone="danger">0 seats left</Badge>
-            ) : event.availableSeats <= 10 ? (
-              <Badge tone="warning">Only {event.availableSeats} left</Badge>
-            ) : (
-              <Badge tone="success">{event.availableSeats} seats left</Badge>
-            )}
+
+          <div
+            role="progressbar"
+            aria-label={`Seat availability: ${String(event.availableSeats)} of ${String(event.totalSeats)} remaining`}
+            aria-valuenow={event.availableSeats}
+            aria-valuemin={0}
+            aria-valuemax={event.totalSeats}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+          >
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+              style={{ width: `${String(availabilityPct)}%` }}
+            />
           </div>
         </div>
 

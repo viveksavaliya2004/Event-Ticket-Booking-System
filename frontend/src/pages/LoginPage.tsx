@@ -42,7 +42,7 @@ export function LoginPage(): JSX.Element {
   return (
     <div className="mx-auto max-w-md py-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="font-heading text-2xl font-bold text-slate-900">Log in to EventBook</h1>
+        <h1 className="font-heading text-2xl font-bold text-slate-900">Log in to ApnaBooking</h1>
         <p className="mt-1 text-sm text-slate-600">
           Access upcoming events, book tickets, and manage your bookings.
         </p>
@@ -89,7 +89,7 @@ export function LoginPage(): JSX.Element {
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          New to EventBook?{' '}
+          New to ApnaBooking?{' '}
           <Link to="/register" className="font-medium text-brand-600 hover:text-brand-700">
             Create an account
           </Link>

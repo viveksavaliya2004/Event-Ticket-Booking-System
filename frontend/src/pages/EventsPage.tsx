@@ -13,6 +13,15 @@ import { eventsApi, type EventSearchFilters } from '../services/eventsApi';
 import type { EventCategory } from '../types/api';
 import { getFriendlyErrorMessage } from '../utils/errorMessages';
 
+const QUICK_CATEGORIES: Array<{ value: '' | EventCategory; label: string }> = [
+  { value: '', label: 'All' },
+  { value: 'CONCERT', label: 'Concerts' },
+  { value: 'CONFERENCE', label: 'Conferences' },
+  { value: 'SPORTS', label: 'Sports' },
+  { value: 'THEATRE', label: 'Theatre' },
+  { value: 'OTHER', label: 'Other' },
+];
+
 export function EventsPage(): JSX.Element {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -72,13 +81,48 @@ export function EventsPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
-          Upcoming Events
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Discover concerts, conferences, sports matches, and theatre shows.
-        </p>
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
+            Upcoming Events
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Discover concerts, conferences, sports matches, and theatre shows on ApnaBooking.
+          </p>
+        </div>
+        {eventsQuery.data && (
+          <p className="text-sm font-medium text-slate-600">
+            {eventsQuery.data.meta.total} event{eventsQuery.data.meta.total === 1 ? '' : 's'} found
+          </p>
+        )}
+      </div>
+
+      {/* Quick category chips */}
+      <div
+        role="group"
+        aria-label="Quick category filter"
+        className="flex flex-wrap items-center gap-2"
+      >
+        {QUICK_CATEGORIES.map((cat) => {
+          const isActive = (filters.category ?? '') === cat.value;
+          return (
+            <button
+              key={cat.label}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => {
+                updateFilters({ ...filters, category: cat.value, page: 1 });
+              }}
+              className={`min-h-[36px] rounded-full border px-3.5 py-1 text-sm font-medium transition ${
+                isActive
+                  ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
       </div>
 
       <EventFilterBar filters={filters} onChange={updateFilters} onClear={clearFilters} />
