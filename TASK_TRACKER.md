@@ -8,7 +8,7 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 
 ## Overall Progress
 
-**Completed: 57 / 115 tasks (50%)**
+**Completed: 66 / 115 tasks (57%)**
 
 | Phase | Completed | Total | Progress |
 |---|---|---|---|
@@ -18,14 +18,14 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 | PHASE 3 — Authentication and Authorization | 9 | 9 | 100% |
 | PHASE 4 — Event Management Backend | 10 | 10 | 100% |
 | PHASE 5 — Ticket Booking Backend | 11 | 11 | 100% |
-| PHASE 6 — Frontend Foundation | 0 | 9 | 0% |
+| PHASE 6 — Frontend Foundation | 9 | 9 | 100% |
 | PHASE 7 — Frontend Features | 0 | 15 | 0% |
 | PHASE 8 — Testing and Quality Assurance | 0 | 12 | 0% |
 | PHASE 9 — Security and Optimization | 0 | 10 | 0% |
 | PHASE 10 — Deployment and Documentation | 0 | 12 | 0% |
-| **Total** | **57** | **115** | **50%** |
+| **Total** | **66** | **115** | **57%** |
 
-Last updated: 2026-12-12 · Current phase: PHASE 5 COMPLETED → next PHASE 6
+Last updated: 2026-12-12 · Current phase: PHASE 6 COMPLETED → next PHASE 7
 
 ## Task Checklist
 
@@ -128,21 +128,21 @@ Last updated: 2026-12-12 · Current phase: PHASE 5 COMPLETED → next PHASE 6
 | [x] | T056 | Test concurrent bookings | T050 | P0 | COMPLETED |
 | [x] | T057 | Test cancellation edge cases | T054, T055 | P0 | COMPLETED |
 
-### PHASE 6 — Frontend Foundation  (0/9)
+### PHASE 6 — Frontend Foundation  (9/9)
 
 **Acceptance criteria (phase):** Routing, design system, layout and API layer ready for features.
 
 | ✔ | ID | Task | Depends on | Priority | Status |
 |---|---|---|---|---|---|
-| [ ] | T058 | Set up routing | T018 | P1 | NOT_STARTED |
-| [ ] | T059 | Create design system (Tailwind tokens) | T058 | P1 | NOT_STARTED |
-| [ ] | T060 | Create reusable components | T059 | P1 | NOT_STARTED |
-| [ ] | T061 | Create header and navigation | T060 | P1 | NOT_STARTED |
-| [ ] | T062 | Create footer | T060 | P1 | NOT_STARTED |
-| [ ] | T063 | Create responsive layouts | T061, T062 | P1 | NOT_STARTED |
-| [ ] | T064 | Create API service layer (Axios) | T058 | P1 | NOT_STARTED |
-| [ ] | T065 | Implement API error handling | T064 | P1 | NOT_STARTED |
-| [ ] | T066 | Implement loading states (skeletons) | T060 | P1 | NOT_STARTED |
+| [x] | T058 | Set up routing | T018 | P1 | COMPLETED |
+| [x] | T059 | Create design system (Tailwind tokens) | T058 | P1 | COMPLETED |
+| [x] | T060 | Create reusable components | T059 | P1 | COMPLETED |
+| [x] | T061 | Create header and navigation | T060 | P1 | COMPLETED |
+| [x] | T062 | Create footer | T060 | P1 | COMPLETED |
+| [x] | T063 | Create responsive layouts | T061, T062 | P1 | COMPLETED |
+| [x] | T064 | Create API service layer (Axios) | T058 | P1 | COMPLETED |
+| [x] | T065 | Implement API error handling | T064 | P1 | COMPLETED |
+| [x] | T066 | Implement loading states (skeletons) | T060 | P1 | COMPLETED |
 
 ### PHASE 7 — Frontend Features  (0/15)
 
@@ -235,6 +235,7 @@ Each task's description and acceptance criteria come from the matching section o
 - **T028–T036 (COMPLETED):** Followed Red-Green-Refactor TDD to implement registration (forced USER role, email normalization, bcrypt cost 12), login (generic 401 `INVALID_CREDENTIALS`), JWT auth (`authenticate` reloads user from DB), `authorize('ADMIN')`, `/api/auth/me`, Zod validation middleware, and Swagger annotations. All 14 backend tests pass.
 - **T037–T046 (COMPLETED):** Followed Red-Green-Refactor TDD for `/api/events` CRUD, paginated upcoming listing, combinable search/filters, row-locked seat-delta updates (`SEATS_BELOW_BOOKED`), booking-protected deletion (`EVENT_HAS_BOOKINGS`), atomic `add-seats`, and extracted shared `pagination.ts` helper. All 19 backend tests pass.
 - **T047–T057 (COMPLETED):** Followed Red-Green-Refactor TDD for atomic ticket booking & cancellation (`UPDATE ... WHERE available_seats >= n AND starts_at > now()`), decimal price snapshot, owner-only 404 isolation, double-cancel race prevention, 50-parallel concurrency test (5 booked / 0 seats left), mixed-quantity concurrency, and admin stats/bookings endpoints. All 28 backend tests pass.
+- **T058–T066 (COMPLETED):** Built React Router foundation, Tailwind design tokens, accessible UI primitives (Button, Input, Select, Textarea, Badge, Modal, ConfirmDialog, Skeleton, EmptyState, ErrorState, Pagination), responsive Header + mobile drawer, Footer, Axios client with JWT + 401 handler + friendly error mapping, AuthContext, and ToastContext.
 
 ## Known Issues
 
