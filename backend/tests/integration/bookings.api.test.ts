@@ -147,7 +147,13 @@ describe('Bookings & Admin API (Integration)', () => {
       },
     });
 
-    for (const badBody of [{ tickets: 0 }, { tickets: -1 }, { tickets: 1.5 }, { tickets: '2' }, {}]) {
+    for (const badBody of [
+      { tickets: 0 },
+      { tickets: -1 },
+      { tickets: 1.5 },
+      { tickets: '2' },
+      {},
+    ]) {
       const r = await request(app)
         .post(`/api/events/${futureEvent.id}/book`)
         .set('Authorization', `Bearer ${token}`)
@@ -277,7 +283,9 @@ describe('Bookings & Admin API (Integration)', () => {
     });
 
     const userTokens = await Promise.all(
-      Array.from({ length: 50 }, (_, idx) => createUserToken(app, `racer${String(idx)}@example.com`)),
+      Array.from({ length: 50 }, (_, idx) =>
+        createUserToken(app, `racer${String(idx)}@example.com`),
+      ),
     );
 
     const responses = await Promise.all(
@@ -352,5 +360,75 @@ describe('Bookings & Admin API (Integration)', () => {
       .set('Authorization', `Bearer ${adminToken}`);
     expect(allBookingsRes.status).toBe(200);
     expect((allBookingsRes.body as ApiResponse<unknown[]>).data).toHaveLength(1);
+  });
+
+  it('maintains seat invariant under mixed-quantity parallel bookings and interleaved cancel/add-seats', async () => {
+    const { token: adminToken } = await createUserToken(app, 'admin@example.com', Role.ADMIN);
+    const event = await testPrisma.event.create({
+      data: {
+        eventCode: 'MIX-10',
+        name: 'Mixed Concurrency',
+        description: 'Race',
+        venue: 'Arena',
+        category: EventCategory.CONCERT,
+        startsAt: new Date(Date.now() + 8 * 86_400_000),
+        ticketPrice: new Prisma.Decimal('300.00'),
+        totalSeats: 10,
+        availableSeats: 10,
+      },
+    });
+
+    const buyers = await Promise.all([
+      createUserToken(app, 'm1@example.com'),
+      createUserToken(app, 'm2@example.com'),
+      createUserToken(app, 'm3@example.com'),
+      createUserToken(app, 'm4@example.com'),
+    ]);
+    const quantities = [3, 4, 5, 6];
+
+    await Promise.all(
+      buyers.map(({ token }, i) =>
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set('Authorization', `Bearer ${token}`)
+          .send({ tickets: quantities[i] }),
+      ),
+    );
+
+    const midEvent = await testPrisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    const midBookings = await testPrisma.booking.findMany({
+      where: { eventId: event.id, status: BookingStatus.CONFIRMED },
+    });
+    const confirmedSum = midBookings.reduce((sum, b) => sum + b.tickets, 0);
+    expect(confirmedSum).toBeLessThanOrEqual(10);
+    expect(midEvent.totalSeats - midEvent.availableSeats).toBe(confirmedSum);
+
+    // Interleave a cancellation + new booking + add-seats
+    const firstBooking = midBookings[0];
+    const ownerBuyer = firstBooking
+      ? buyers.find((b) => b.userId === firstBooking.userId)
+      : undefined;
+    if (firstBooking && ownerBuyer) {
+      await Promise.all([
+        request(app)
+          .post(`/api/bookings/${firstBooking.id}/cancel`)
+          .set('Authorization', `Bearer ${ownerBuyer.token}`),
+        request(app)
+          .post(`/api/events/${event.id}/add-seats`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ seats: 5 }),
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set('Authorization', `Bearer ${buyers[0].token}`)
+          .send({ tickets: 2 }),
+      ]);
+    }
+
+    const finalEvent = await testPrisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    const finalBookings = await testPrisma.booking.findMany({
+      where: { eventId: event.id, status: BookingStatus.CONFIRMED },
+    });
+    const finalSum = finalBookings.reduce((sum, b) => sum + b.tickets, 0);
+    expect(finalEvent.totalSeats - finalEvent.availableSeats).toBe(finalSum);
   });
 });

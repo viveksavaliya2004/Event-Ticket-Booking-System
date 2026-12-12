@@ -8,7 +8,7 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 
 ## Overall Progress
 
-**Completed: 46 / 115 tasks (40%)**
+**Completed: 57 / 115 tasks (50%)**
 
 | Phase | Completed | Total | Progress |
 |---|---|---|---|
@@ -17,15 +17,15 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 | PHASE 2 — Database Development | 9 | 9 | 100% |
 | PHASE 3 — Authentication and Authorization | 9 | 9 | 100% |
 | PHASE 4 — Event Management Backend | 10 | 10 | 100% |
-| PHASE 5 — Ticket Booking Backend | 0 | 11 | 0% |
+| PHASE 5 — Ticket Booking Backend | 11 | 11 | 100% |
 | PHASE 6 — Frontend Foundation | 0 | 9 | 0% |
 | PHASE 7 — Frontend Features | 0 | 15 | 0% |
 | PHASE 8 — Testing and Quality Assurance | 0 | 12 | 0% |
 | PHASE 9 — Security and Optimization | 0 | 10 | 0% |
 | PHASE 10 — Deployment and Documentation | 0 | 12 | 0% |
-| **Total** | **46** | **115** | **40%** |
+| **Total** | **57** | **115** | **50%** |
 
-Last updated: 2026-12-12 · Current phase: PHASE 4 COMPLETED → next PHASE 5
+Last updated: 2026-12-12 · Current phase: PHASE 5 COMPLETED → next PHASE 6
 
 ## Task Checklist
 
@@ -110,23 +110,23 @@ Last updated: 2026-12-12 · Current phase: PHASE 4 COMPLETED → next PHASE 5
 | [x] | T045 | Implement add-seats functionality | T038 | P0 | COMPLETED |
 | [x] | T046 | Test all event APIs | T038-T045 | P0 | COMPLETED |
 
-### PHASE 5 — Ticket Booking Backend  (0/11)
+### PHASE 5 — Ticket Booking Backend  (11/11)
 
 **Acceptance criteria (phase):** All 12 business rules enforced; concurrent tests prove no overselling.
 
 | ✔ | ID | Task | Depends on | Priority | Status |
 |---|---|---|---|---|---|
-| [ ] | T047 | Write booking tests first (RED) | T046 | P0 | NOT_STARTED |
-| [ ] | T048 | Implement ticket quantity validation | T047 | P0 | NOT_STARTED |
-| [ ] | T049 | Implement event availability validation | T047 | P0 | NOT_STARTED |
-| [ ] | T050 | Implement atomic ticket booking | T048, T049 | P0 | NOT_STARTED |
-| [ ] | T051 | Implement booking record creation | T050 | P0 | NOT_STARTED |
-| [ ] | T052 | Implement total price calculation | T051 | P0 | NOT_STARTED |
-| [ ] | T053 | Implement user's booking history | T051 | P0 | NOT_STARTED |
-| [ ] | T054 | Implement cancellation | T051 | P0 | NOT_STARTED |
-| [ ] | T055 | Implement seat restoration | T054 | P0 | NOT_STARTED |
-| [ ] | T056 | Test concurrent bookings | T050 | P0 | NOT_STARTED |
-| [ ] | T057 | Test cancellation edge cases | T054, T055 | P0 | NOT_STARTED |
+| [x] | T047 | Write booking tests first (RED) | T046 | P0 | COMPLETED |
+| [x] | T048 | Implement ticket quantity validation | T047 | P0 | COMPLETED |
+| [x] | T049 | Implement event availability validation | T047 | P0 | COMPLETED |
+| [x] | T050 | Implement atomic ticket booking | T048, T049 | P0 | COMPLETED |
+| [x] | T051 | Implement booking record creation | T050 | P0 | COMPLETED |
+| [x] | T052 | Implement total price calculation | T051 | P0 | COMPLETED |
+| [x] | T053 | Implement user's booking history | T051 | P0 | COMPLETED |
+| [x] | T054 | Implement cancellation | T051 | P0 | COMPLETED |
+| [x] | T055 | Implement seat restoration | T054 | P0 | COMPLETED |
+| [x] | T056 | Test concurrent bookings | T050 | P0 | COMPLETED |
+| [x] | T057 | Test cancellation edge cases | T054, T055 | P0 | COMPLETED |
 
 ### PHASE 6 — Frontend Foundation  (0/9)
 
@@ -234,6 +234,7 @@ Each task's description and acceptance criteria come from the matching section o
 - **T019–T027 (COMPLETED):** Defined `User`, `Event`, `Booking` models, enums, relationships (`ON DELETE RESTRICT`), unique constraints, B-tree + `pg_trgm` GIN indexes, raw SQL CHECK constraints in `init_schema` migration, idempotent `seed.ts` (1 admin, 2 users, 12 events, 6 bookings), and verified via real PostgreSQL integration tests (`database.constraints.test.ts`).
 - **T028–T036 (COMPLETED):** Followed Red-Green-Refactor TDD to implement registration (forced USER role, email normalization, bcrypt cost 12), login (generic 401 `INVALID_CREDENTIALS`), JWT auth (`authenticate` reloads user from DB), `authorize('ADMIN')`, `/api/auth/me`, Zod validation middleware, and Swagger annotations. All 14 backend tests pass.
 - **T037–T046 (COMPLETED):** Followed Red-Green-Refactor TDD for `/api/events` CRUD, paginated upcoming listing, combinable search/filters, row-locked seat-delta updates (`SEATS_BELOW_BOOKED`), booking-protected deletion (`EVENT_HAS_BOOKINGS`), atomic `add-seats`, and extracted shared `pagination.ts` helper. All 19 backend tests pass.
+- **T047–T057 (COMPLETED):** Followed Red-Green-Refactor TDD for atomic ticket booking & cancellation (`UPDATE ... WHERE available_seats >= n AND starts_at > now()`), decimal price snapshot, owner-only 404 isolation, double-cancel race prevention, 50-parallel concurrency test (5 booked / 0 seats left), mixed-quantity concurrency, and admin stats/bookings endpoints. All 28 backend tests pass.
 
 ## Known Issues
 
@@ -259,3 +260,4 @@ Each task's description and acceptance criteria come from the matching section o
 | 2026-12-12 | Phase 2 DB constraints & seed | `npm test` (backend + frontend Vitest) | 5 | 0 | N/A | `database.constraints.test.ts` (3/3), `appError.test.ts` (1/1), `App.test.tsx` (1/1) |
 | 2026-12-12 | Phase 3 Auth & RBAC | `npm --workspace=backend test` | 14 | 0 | N/A | `auth.api.test.ts` (7/7), `authMiddleware.test.ts` (3/3), `database.constraints.test.ts` (3/3), `appError.test.ts` (1/1) |
 | 2026-12-12 | Phase 4 Events backend | `npm --workspace=backend test` | 19 | 0 | N/A | `events.api.test.ts` (5/5), `auth.api.test.ts` (7/7), `authMiddleware.test.ts` (3/3), `database.constraints.test.ts` (3/3), `appError.test.ts` (1/1) |
+| 2026-12-12 | Phase 5 Bookings & concurrency | `npm --workspace=backend test` | 28 | 0 | N/A | `bookings.api.test.ts` (6/6 incl. 50-parallel race), `bookingLogic.test.ts` (3/3), plus prior 19 |
