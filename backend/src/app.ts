@@ -1,0 +1,62 @@
+import cors from 'cors';
+import express, { type Express, type Request, type Response } from 'express';
+import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
+import { env } from './config/env.js';
+import { swaggerSpec } from './config/swagger.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { healthRouter } from './routes/healthRoutes.js';
+
+export function createApp(): Express {
+  const app = express();
+
+  app.use(helmet());
+
+  const allowedOrigins = env.CORS_ORIGIN.split(',').map((origin) => origin.trim());
+  app.use(
+    cors({
+      origin: allowedOrigins,
+      credentials: true,
+    }),
+  );
+
+  app.use(express.json({ limit: '100kb' }));
+
+  const globalLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      error: {
+        code: 'RATE_LIMITED',
+        message: 'Too many requests, please try again later',
+        details: [],
+      },
+    },
+  });
+  app.use('/api', globalLimiter);
+
+  app.use('/api/health', healthRouter);
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  app.get('/api/docs.json', (_req: Request, res: Response) => {
+    res.json(swaggerSpec);
+  });
+
+  app.use((_req: Request, res: Response) => {
+    res.status(404).json({
+      success: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'Endpoint not found',
+        details: [],
+      },
+    });
+  });
+
+  app.use(errorHandler);
+
+  return app;
+}

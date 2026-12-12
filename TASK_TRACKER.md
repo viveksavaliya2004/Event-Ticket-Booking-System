@@ -1,0 +1,255 @@
+# TASK_TRACKER.md — Event Ticket Booking System
+
+Single source of truth for progress. Update after every task. Never mark COMPLETED until the acceptance criteria are verified by actually running the checks.
+
+Statuses: `NOT_STARTED` · `IN_PROGRESS` · `BLOCKED` · `TESTING` · `COMPLETED`
+
+Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
+
+## Overall Progress
+
+**Completed: 18 / 115 tasks (16%)**
+
+| Phase | Completed | Total | Progress |
+|---|---|---|---|
+| PHASE 0 — Project Analysis and Planning | 8 | 8 | 100% |
+| PHASE 1 — Project Setup | 10 | 10 | 100% |
+| PHASE 2 — Database Development | 0 | 9 | 0% |
+| PHASE 3 — Authentication and Authorization | 0 | 9 | 0% |
+| PHASE 4 — Event Management Backend | 0 | 10 | 0% |
+| PHASE 5 — Ticket Booking Backend | 0 | 11 | 0% |
+| PHASE 6 — Frontend Foundation | 0 | 9 | 0% |
+| PHASE 7 — Frontend Features | 0 | 15 | 0% |
+| PHASE 8 — Testing and Quality Assurance | 0 | 12 | 0% |
+| PHASE 9 — Security and Optimization | 0 | 10 | 0% |
+| PHASE 10 — Deployment and Documentation | 0 | 12 | 0% |
+| **Total** | **18** | **115** | **16%** |
+
+Last updated: 2026-12-12 · Current phase: PHASE 1 COMPLETED → next PHASE 2 (waiting for approval)
+
+## Task Checklist
+
+### PHASE 0 — Project Analysis and Planning  (8/8)
+
+**Acceptance criteria (phase):** Complete project documentation exists, is consistent, and is approved.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [x] | T001 | Analyze the assessment PDF | - | P0 | COMPLETED |
+| [x] | T002 | Extract all functional requirements | T001 | P0 | COMPLETED |
+| [x] | T003 | Identify business rules | T001 | P0 | COMPLETED |
+| [x] | T004 | Finalize technology stack | T002 | P0 | COMPLETED |
+| [x] | T005 | Design project architecture | T002, T004 | P0 | COMPLETED |
+| [x] | T006 | Create project folder structure | T005 | P0 | COMPLETED |
+| [x] | T007 | Prepare documentation files (7 docs + AGENTS.md) | T002-T005 | P0 | COMPLETED |
+| [x] | T008 | Review documentation consistency | T007 | P0 | COMPLETED |
+
+### PHASE 1 — Project Setup  (10/10)
+
+**Acceptance criteria (phase):** Frontend and backend both start; PostgreSQL reachable; lint and typecheck pass.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [x] | T009 | Initialize frontend application | T006 | P0 | COMPLETED |
+| [x] | T010 | Initialize backend application | T006 | P0 | COMPLETED |
+| [x] | T011 | Configure TypeScript (strict) | T009, T010 | P0 | COMPLETED |
+| [x] | T012 | Configure ESLint and Prettier | T011 | P0 | COMPLETED |
+| [x] | T013 | Configure PostgreSQL | T010 | P0 | COMPLETED |
+| [x] | T014 | Configure Prisma ORM | T013 | P0 | COMPLETED |
+| [x] | T015 | Configure environment variables (.env.example) | T010, T013 | P0 | COMPLETED |
+| [x] | T016 | Configure Docker Compose | T013, T015 | P0 | COMPLETED |
+| [x] | T017 | Configure Git (.gitignore, first commit, hooks) | T006 | P0 | COMPLETED |
+| [x] | T018 | Verify frontend and backend startup | T009-T017 | P0 | COMPLETED |
+
+### PHASE 2 — Database Development  (0/9)
+
+**Acceptance criteria (phase):** Migrations apply cleanly; seed runs; constraints verified by tests.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T019 | Design User model | T014 | P0 | NOT_STARTED |
+| [ ] | T020 | Design Event model | T014 | P0 | NOT_STARTED |
+| [ ] | T021 | Design Booking model | T019, T020 | P0 | NOT_STARTED |
+| [ ] | T022 | Define relationships | T021 | P0 | NOT_STARTED |
+| [ ] | T023 | Add unique constraints | T022 | P0 | NOT_STARTED |
+| [ ] | T024 | Add database indexes | T022 | P0 | NOT_STARTED |
+| [ ] | T025 | Create Prisma migrations (incl. CHECK constraints) | T023, T024 | P0 | NOT_STARTED |
+| [ ] | T026 | Create seed data | T025 | P0 | NOT_STARTED |
+| [ ] | T027 | Test database relationships and constraints | T025, T026 | P0 | NOT_STARTED |
+
+### PHASE 3 — Authentication and Authorization  (0/9)
+
+**Acceptance criteria (phase):** Register, login, /me work; USER blocked from admin routes; all auth tests pass.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T028 | Write authentication tests (RED) | T027 | P0 | NOT_STARTED |
+| [ ] | T029 | Implement registration | T028 | P0 | NOT_STARTED |
+| [ ] | T030 | Implement login | T029 | P0 | NOT_STARTED |
+| [ ] | T031 | Implement password hashing | T029 | P0 | NOT_STARTED |
+| [ ] | T032 | Implement JWT authentication | T030 | P0 | NOT_STARTED |
+| [ ] | T033 | Implement authentication middleware | T032 | P0 | NOT_STARTED |
+| [ ] | T034 | Implement ADMIN authorization | T033 | P0 | NOT_STARTED |
+| [ ] | T035 | Implement current-user endpoint | T033 | P0 | NOT_STARTED |
+| [ ] | T036 | Test authentication and authorization | T029-T035 | P0 | NOT_STARTED |
+
+### PHASE 4 — Event Management Backend  (0/10)
+
+**Acceptance criteria (phase):** All event endpoints work with correct auth, validation and filters.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T037 | Write event service tests (RED) | T036 | P0 | NOT_STARTED |
+| [ ] | T038 | Implement event creation | T037 | P0 | NOT_STARTED |
+| [ ] | T039 | Implement event listing (paginated, upcoming only) | T038 | P0 | NOT_STARTED |
+| [ ] | T040 | Implement event details | T038 | P0 | NOT_STARTED |
+| [ ] | T041 | Implement event search | T039 | P0 | NOT_STARTED |
+| [ ] | T042 | Implement event filtering (date and price ranges) | T041 | P0 | NOT_STARTED |
+| [ ] | T043 | Implement event updates | T038 | P0 | NOT_STARTED |
+| [ ] | T044 | Implement event deletion | T038 | P0 | NOT_STARTED |
+| [ ] | T045 | Implement add-seats functionality | T038 | P0 | NOT_STARTED |
+| [ ] | T046 | Test all event APIs | T038-T045 | P0 | NOT_STARTED |
+
+### PHASE 5 — Ticket Booking Backend  (0/11)
+
+**Acceptance criteria (phase):** All 12 business rules enforced; concurrent tests prove no overselling.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T047 | Write booking tests first (RED) | T046 | P0 | NOT_STARTED |
+| [ ] | T048 | Implement ticket quantity validation | T047 | P0 | NOT_STARTED |
+| [ ] | T049 | Implement event availability validation | T047 | P0 | NOT_STARTED |
+| [ ] | T050 | Implement atomic ticket booking | T048, T049 | P0 | NOT_STARTED |
+| [ ] | T051 | Implement booking record creation | T050 | P0 | NOT_STARTED |
+| [ ] | T052 | Implement total price calculation | T051 | P0 | NOT_STARTED |
+| [ ] | T053 | Implement user's booking history | T051 | P0 | NOT_STARTED |
+| [ ] | T054 | Implement cancellation | T051 | P0 | NOT_STARTED |
+| [ ] | T055 | Implement seat restoration | T054 | P0 | NOT_STARTED |
+| [ ] | T056 | Test concurrent bookings | T050 | P0 | NOT_STARTED |
+| [ ] | T057 | Test cancellation edge cases | T054, T055 | P0 | NOT_STARTED |
+
+### PHASE 6 — Frontend Foundation  (0/9)
+
+**Acceptance criteria (phase):** Routing, design system, layout and API layer ready for features.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T058 | Set up routing | T018 | P1 | NOT_STARTED |
+| [ ] | T059 | Create design system (Tailwind tokens) | T058 | P1 | NOT_STARTED |
+| [ ] | T060 | Create reusable components | T059 | P1 | NOT_STARTED |
+| [ ] | T061 | Create header and navigation | T060 | P1 | NOT_STARTED |
+| [ ] | T062 | Create footer | T060 | P1 | NOT_STARTED |
+| [ ] | T063 | Create responsive layouts | T061, T062 | P1 | NOT_STARTED |
+| [ ] | T064 | Create API service layer (Axios) | T058 | P1 | NOT_STARTED |
+| [ ] | T065 | Implement API error handling | T064 | P1 | NOT_STARTED |
+| [ ] | T066 | Implement loading states (skeletons) | T060 | P1 | NOT_STARTED |
+
+### PHASE 7 — Frontend Features  (0/15)
+
+**Acceptance criteria (phase):** Every required page works end to end against the real API.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T067 | Create landing page | T063 | P1 | NOT_STARTED |
+| [ ] | T068 | Create registration page | T065 | P1 | NOT_STARTED |
+| [ ] | T069 | Create login page | T065 | P1 | NOT_STARTED |
+| [ ] | T070 | Implement protected routes | T069 | P1 | NOT_STARTED |
+| [ ] | T071 | Create events listing page | T070, T066 | P1 | NOT_STARTED |
+| [ ] | T072 | Implement search and filters | T071 | P1 | NOT_STARTED |
+| [ ] | T073 | Create event details page | T071 | P1 | NOT_STARTED |
+| [ ] | T074 | Implement booking interface | T073 | P1 | NOT_STARTED |
+| [ ] | T075 | Create My Bookings page | T070 | P1 | NOT_STARTED |
+| [ ] | T076 | Implement cancellation interface | T075 | P1 | NOT_STARTED |
+| [ ] | T077 | Create user profile page | T070 | P1 | NOT_STARTED |
+| [ ] | T078 | Create admin dashboard | T070 | P1 | NOT_STARTED |
+| [ ] | T079 | Create event management interface | T078 | P1 | NOT_STARTED |
+| [ ] | T080 | Implement create/edit event forms | T079 | P1 | NOT_STARTED |
+| [ ] | T081 | Integrate all frontend APIs | T067-T080 | P1 | NOT_STARTED |
+
+### PHASE 8 — Testing and Quality Assurance  (0/12)
+
+**Acceptance criteria (phase):** All suites green with real output; coverage targets met; test report generated.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T082 | Run backend unit tests | T057 | P0 | NOT_STARTED |
+| [ ] | T083 | Run backend integration tests | T057 | P0 | NOT_STARTED |
+| [ ] | T084 | Run frontend component tests | T081 | P0 | NOT_STARTED |
+| [ ] | T085 | Run end-to-end tests (Playwright) | T081 | P0 | NOT_STARTED |
+| [ ] | T086 | Test role permissions | T083 | P0 | NOT_STARTED |
+| [ ] | T087 | Test booking concurrency | T083 | P0 | NOT_STARTED |
+| [ ] | T088 | Test responsive layouts | T081 | P0 | NOT_STARTED |
+| [ ] | T089 | Test error handling | T083, T084 | P0 | NOT_STARTED |
+| [ ] | T090 | Run TypeScript checks | T081 | P0 | NOT_STARTED |
+| [ ] | T091 | Run ESLint | T081 | P0 | NOT_STARTED |
+| [ ] | T092 | Fix all critical bugs | T082-T091 | P0 | NOT_STARTED |
+| [ ] | T093 | Generate test report (TEST_REPORT.md) | T092 | P0 | NOT_STARTED |
+
+### PHASE 9 — Security and Optimization  (0/10)
+
+**Acceptance criteria (phase):** No critical security issues; rate limiting, CORS, pagination, query review done.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T094 | Review authentication security | T093 | P1 | NOT_STARTED |
+| [ ] | T095 | Review authorization security | T093 | P1 | NOT_STARTED |
+| [ ] | T096 | Validate all inputs | T093 | P1 | NOT_STARTED |
+| [ ] | T097 | Protect sensitive environment variables | T093 | P1 | NOT_STARTED |
+| [ ] | T098 | Add rate limiting | T093 | P1 | NOT_STARTED |
+| [ ] | T099 | Configure secure CORS | T093 | P1 | NOT_STARTED |
+| [ ] | T100 | Optimize database queries | T093 | P1 | NOT_STARTED |
+| [ ] | T101 | Add pagination (verify everywhere) | T093 | P1 | NOT_STARTED |
+| [ ] | T102 | Review frontend performance | T093 | P1 | NOT_STARTED |
+| [ ] | T103 | Review error logging | T093 | P1 | NOT_STARTED |
+
+### PHASE 10 — Deployment and Documentation  (0/12)
+
+**Acceptance criteria (phase):** Submission-ready repo: README, screenshots, AI usage, prompts/, test report, optional live URL.
+
+| ✔ | ID | Task | Depends on | Priority | Status |
+|---|---|---|---|---|---|
+| [ ] | T104 | Prepare production environment | T103 | P2 | NOT_STARTED |
+| [ ] | T105 | Configure production database | T104 | P2 | NOT_STARTED |
+| [ ] | T106 | Prepare deployment configuration | T104 | P2 | NOT_STARTED |
+| [ ] | T107 | Deploy frontend (optional bonus) | T106 | P2 | NOT_STARTED |
+| [ ] | T108 | Deploy backend (optional bonus) | T105, T106 | P2 | NOT_STARTED |
+| [ ] | T109 | Verify deployed application | T107, T108 | P2 | NOT_STARTED |
+| [ ] | T110 | Capture application screenshots | T081 | P0 | NOT_STARTED |
+| [ ] | T111 | Complete README.md (setup, screenshots, test report) | T110, T093 | P0 | NOT_STARTED |
+| [ ] | T112 | Document My AI Usage (README section) | T111 | P0 | NOT_STARTED |
+| [ ] | T113 | Preserve AI conversation history in prompts/ (unedited) | - | P0 | NOT_STARTED |
+| [ ] | T114 | Prepare final test report | T093 | P0 | NOT_STARTED |
+| [ ] | T115 | Verify Git repository and submission deliverables | T111-T114 | P0 | NOT_STARTED |
+
+## Task Details Rule
+
+Each task's description and acceptance criteria come from the matching section of `docs/` and from its phase acceptance criteria above. Before starting a task, write its specific acceptance criteria under **Task Notes** below.
+
+## Task Notes
+
+- **T006 (COMPLETED):** Created full monorepo folder structure (`backend/src/{routes,middleware,controllers,services,repositories,validators,errors,config,utils,types}`, `backend/prisma`, `backend/tests/{unit,integration}`, `frontend/src/{pages,features,components,layouts,services,context,hooks,types,utils,routes,test}`, `screenshots/`, `prompts/`, `.github/workflows/ci.yml`).
+- **T009–T012 (COMPLETED):** Initialized React + Vite + Tailwind + TanStack Query + RHF + Zod + Axios + Lucide frontend and Express + TS + Helmet + CORS + Rate Limit + Swagger + Zod + Prisma backend with strict TypeScript (`tsconfig.base.json`), ESLint v9 flat config (`strictTypeChecked`, zero `any`), and Prettier.
+- **T013–T016 (COMPLETED):** Configured `.env.example` (placeholders only), `docker-compose.yml` (Postgres 17-alpine on host port 5433 to avoid local 5432 collision, plus backend and frontend Dockerfiles and `init-db.sql` creating `event_ticket_booking` and `event_ticket_booking_test`), and Prisma Client generation (`prisma/schema.prisma`).
+- **T017–T018 (COMPLETED):** Initialized Git (`main`), configured `.gitignore` and `.githooks/pre-commit`, verified `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`, `GET /api/health` (`database: "connected"`), `GET /api/docs.json` (200), and frontend preview (200).
+
+## Known Issues
+
+| # | Issue | Task | Severity | Status |
+|---|---|---|---|---|
+| 1 | T006: repo folder structure not yet created (only docs and AGENTS.md exist) | T006 | Low | Resolved |
+
+## Technical Decisions
+
+| Decision | Reason |
+|---|---|
+| Single `starts_at` timestamptz for event date and time | Simpler atomic past-event checks |
+| Atomic conditional UPDATE for seats | Prevents overselling without read-then-write races |
+| Events with any booking cannot be deleted | Preserves booking history, FK RESTRICT |
+| Money as NUMERIC(10,2), decimal strings in API | Avoids floating-point errors |
+| Default currency INR | Assumption; configurable |
+
+## Test Results Log
+
+| Date | Suite | Command | Passed | Failed | Coverage | Notes |
+|---|---|---|---|---|---|---|
+| 2026-12-12 | Phase 1 setup smoke tests | `npm test` (backend + frontend Vitest) | 2 | 0 | N/A | Backend `appError.test.ts` (1/1) + Frontend `App.test.tsx` (1/1) |
