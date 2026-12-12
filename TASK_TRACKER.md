@@ -8,7 +8,7 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 
 ## Overall Progress
 
-**Completed: 66 / 115 tasks (57%)**
+**Completed: 81 / 115 tasks (70%)**
 
 | Phase | Completed | Total | Progress |
 |---|---|---|---|
@@ -19,13 +19,13 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 | PHASE 4 — Event Management Backend | 10 | 10 | 100% |
 | PHASE 5 — Ticket Booking Backend | 11 | 11 | 100% |
 | PHASE 6 — Frontend Foundation | 9 | 9 | 100% |
-| PHASE 7 — Frontend Features | 0 | 15 | 0% |
+| PHASE 7 — Frontend Features | 15 | 15 | 100% |
 | PHASE 8 — Testing and Quality Assurance | 0 | 12 | 0% |
 | PHASE 9 — Security and Optimization | 0 | 10 | 0% |
 | PHASE 10 — Deployment and Documentation | 0 | 12 | 0% |
-| **Total** | **66** | **115** | **57%** |
+| **Total** | **81** | **115** | **70%** |
 
-Last updated: 2026-12-12 · Current phase: PHASE 6 COMPLETED → next PHASE 7
+Last updated: 2026-12-12 · Current phase: PHASE 7 COMPLETED → next PHASE 8
 
 ## Task Checklist
 
@@ -144,27 +144,27 @@ Last updated: 2026-12-12 · Current phase: PHASE 6 COMPLETED → next PHASE 7
 | [x] | T065 | Implement API error handling | T064 | P1 | COMPLETED |
 | [x] | T066 | Implement loading states (skeletons) | T060 | P1 | COMPLETED |
 
-### PHASE 7 — Frontend Features  (0/15)
+### PHASE 7 — Frontend Features  (15/15)
 
 **Acceptance criteria (phase):** Every required page works end to end against the real API.
 
 | ✔ | ID | Task | Depends on | Priority | Status |
 |---|---|---|---|---|---|
-| [ ] | T067 | Create landing page | T063 | P1 | NOT_STARTED |
-| [ ] | T068 | Create registration page | T065 | P1 | NOT_STARTED |
-| [ ] | T069 | Create login page | T065 | P1 | NOT_STARTED |
-| [ ] | T070 | Implement protected routes | T069 | P1 | NOT_STARTED |
-| [ ] | T071 | Create events listing page | T070, T066 | P1 | NOT_STARTED |
-| [ ] | T072 | Implement search and filters | T071 | P1 | NOT_STARTED |
-| [ ] | T073 | Create event details page | T071 | P1 | NOT_STARTED |
-| [ ] | T074 | Implement booking interface | T073 | P1 | NOT_STARTED |
-| [ ] | T075 | Create My Bookings page | T070 | P1 | NOT_STARTED |
-| [ ] | T076 | Implement cancellation interface | T075 | P1 | NOT_STARTED |
-| [ ] | T077 | Create user profile page | T070 | P1 | NOT_STARTED |
-| [ ] | T078 | Create admin dashboard | T070 | P1 | NOT_STARTED |
-| [ ] | T079 | Create event management interface | T078 | P1 | NOT_STARTED |
-| [ ] | T080 | Implement create/edit event forms | T079 | P1 | NOT_STARTED |
-| [ ] | T081 | Integrate all frontend APIs | T067-T080 | P1 | NOT_STARTED |
+| [x] | T067 | Create landing page | T063 | P1 | COMPLETED |
+| [x] | T068 | Create registration page | T065 | P1 | COMPLETED |
+| [x] | T069 | Create login page | T065 | P1 | COMPLETED |
+| [x] | T070 | Implement protected routes | T069 | P1 | COMPLETED |
+| [x] | T071 | Create events listing page | T070, T066 | P1 | COMPLETED |
+| [x] | T072 | Implement search and filters | T071 | P1 | COMPLETED |
+| [x] | T073 | Create event details page | T071 | P1 | COMPLETED |
+| [x] | T074 | Implement booking interface | T073 | P1 | COMPLETED |
+| [x] | T075 | Create My Bookings page | T070 | P1 | COMPLETED |
+| [x] | T076 | Implement cancellation interface | T075 | P1 | COMPLETED |
+| [x] | T077 | Create user profile page | T070 | P1 | COMPLETED |
+| [x] | T078 | Create admin dashboard | T070 | P1 | COMPLETED |
+| [x] | T079 | Create event management interface | T078 | P1 | COMPLETED |
+| [x] | T080 | Implement create/edit event forms | T079 | P1 | COMPLETED |
+| [x] | T081 | Integrate all frontend APIs | T067-T080 | P1 | COMPLETED |
 
 ### PHASE 8 — Testing and Quality Assurance  (0/12)
 
@@ -236,6 +236,7 @@ Each task's description and acceptance criteria come from the matching section o
 - **T037–T046 (COMPLETED):** Followed Red-Green-Refactor TDD for `/api/events` CRUD, paginated upcoming listing, combinable search/filters, row-locked seat-delta updates (`SEATS_BELOW_BOOKED`), booking-protected deletion (`EVENT_HAS_BOOKINGS`), atomic `add-seats`, and extracted shared `pagination.ts` helper. All 19 backend tests pass.
 - **T047–T057 (COMPLETED):** Followed Red-Green-Refactor TDD for atomic ticket booking & cancellation (`UPDATE ... WHERE available_seats >= n AND starts_at > now()`), decimal price snapshot, owner-only 404 isolation, double-cancel race prevention, 50-parallel concurrency test (5 booked / 0 seats left), mixed-quantity concurrency, and admin stats/bookings endpoints. All 28 backend tests pass.
 - **T058–T066 (COMPLETED):** Built React Router foundation, Tailwind design tokens, accessible UI primitives (Button, Input, Select, Textarea, Badge, Modal, ConfirmDialog, Skeleton, EmptyState, ErrorState, Pagination), responsive Header + mobile drawer, Footer, Axios client with JWT + 401 handler + friendly error mapping, AuthContext, and ToastContext.
+- **T067–T081 (COMPLETED):** Implemented all required pages (Landing, Register, Login, Events with URL-synced search/filters, Event Details with booking quantity stepper & confirm dialog, My Bookings with status tabs & cancel dialog, Profile, Admin Dashboard, Admin Events with Add Seats modal & Delete confirmation, Create/Edit Event form with date/time pickers) integrated with TanStack Query & the real API.
 
 ## Known Issues
 

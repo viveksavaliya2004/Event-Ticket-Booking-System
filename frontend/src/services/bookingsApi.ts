@@ -21,11 +21,7 @@ export const bookingsApi = {
     return res.data.data;
   },
 
-  async listMine(
-    status?: BookingStatus,
-    page = 1,
-    limit = 12,
-  ): Promise<PaginatedBookingsResult> {
+  async listMine(status?: BookingStatus, page = 1, limit = 12): Promise<PaginatedBookingsResult> {
     const res = await apiClient.get<ApiSuccessResponse<BookingItem[]>>('/bookings/me', {
       params: { ...(status ? { status } : {}), page, limit },
     });

@@ -1,38 +1,40 @@
 import type { JSX } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../layouts/AppLayout';
+import { AdminDashboardPage } from '../pages/AdminDashboardPage';
+import { AdminEventFormPage } from '../pages/AdminEventFormPage';
+import { AdminEventsPage } from '../pages/AdminEventsPage';
+import { BookingsPage } from '../pages/BookingsPage';
+import { EventDetailsPage } from '../pages/EventDetailsPage';
+import { EventsPage } from '../pages/EventsPage';
+import { LandingPage } from '../pages/LandingPage';
+import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { ProfilePage } from '../pages/ProfilePage';
+import { RegisterPage } from '../pages/RegisterPage';
 import { AdminRoute } from './AdminRoute';
 import { ProtectedRoute } from './ProtectedRoute';
-
-function PlaceholderPage({ title }: { title: string }): JSX.Element {
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-      <h1 className="font-heading text-2xl font-bold text-slate-900">{title}</h1>
-    </section>
-  );
-}
 
 export function AppRouter(): JSX.Element {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route path="/" element={<PlaceholderPage title="EventBook — Discover Live Events" />} />
-        <Route path="/register" element={<PlaceholderPage title="Create Account" />} />
-        <Route path="/login" element={<PlaceholderPage title="Log In" />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/events" element={<PlaceholderPage title="Upcoming Events" />} />
-          <Route path="/events/:id" element={<PlaceholderPage title="Event Details" />} />
-          <Route path="/bookings" element={<PlaceholderPage title="My Bookings" />} />
-          <Route path="/profile" element={<PlaceholderPage title="Profile" />} />
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/events/:id" element={<EventDetailsPage />} />
+          <Route path="/bookings" element={<BookingsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
 
         <Route element={<AdminRoute />}>
-          <Route path="/admin" element={<PlaceholderPage title="Admin Dashboard" />} />
-          <Route path="/admin/events" element={<PlaceholderPage title="Manage Events" />} />
-          <Route path="/admin/events/new" element={<PlaceholderPage title="Create Event" />} />
-          <Route path="/admin/events/:id/edit" element={<PlaceholderPage title="Edit Event" />} />
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/events" element={<AdminEventsPage />} />
+          <Route path="/admin/events/new" element={<AdminEventFormPage />} />
+          <Route path="/admin/events/:id/edit" element={<AdminEventFormPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
