@@ -8,13 +8,13 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 
 ## Overall Progress
 
-**Completed: 18 / 115 tasks (16%)**
+**Completed: 27 / 115 tasks (23%)**
 
 | Phase | Completed | Total | Progress |
 |---|---|---|---|
 | PHASE 0 — Project Analysis and Planning | 8 | 8 | 100% |
 | PHASE 1 — Project Setup | 10 | 10 | 100% |
-| PHASE 2 — Database Development | 0 | 9 | 0% |
+| PHASE 2 — Database Development | 9 | 9 | 100% |
 | PHASE 3 — Authentication and Authorization | 0 | 9 | 0% |
 | PHASE 4 — Event Management Backend | 0 | 10 | 0% |
 | PHASE 5 — Ticket Booking Backend | 0 | 11 | 0% |
@@ -23,9 +23,9 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 | PHASE 8 — Testing and Quality Assurance | 0 | 12 | 0% |
 | PHASE 9 — Security and Optimization | 0 | 10 | 0% |
 | PHASE 10 — Deployment and Documentation | 0 | 12 | 0% |
-| **Total** | **18** | **115** | **16%** |
+| **Total** | **27** | **115** | **23%** |
 
-Last updated: 2026-12-12 · Current phase: PHASE 1 COMPLETED → next PHASE 2 (waiting for approval)
+Last updated: 2026-12-12 · Current phase: PHASE 2 COMPLETED → next PHASE 3
 
 ## Task Checklist
 
@@ -61,21 +61,21 @@ Last updated: 2026-12-12 · Current phase: PHASE 1 COMPLETED → next PHASE 2 (w
 | [x] | T017 | Configure Git (.gitignore, first commit, hooks) | T006 | P0 | COMPLETED |
 | [x] | T018 | Verify frontend and backend startup | T009-T017 | P0 | COMPLETED |
 
-### PHASE 2 — Database Development  (0/9)
+### PHASE 2 — Database Development  (9/9)
 
 **Acceptance criteria (phase):** Migrations apply cleanly; seed runs; constraints verified by tests.
 
 | ✔ | ID | Task | Depends on | Priority | Status |
 |---|---|---|---|---|---|
-| [ ] | T019 | Design User model | T014 | P0 | NOT_STARTED |
-| [ ] | T020 | Design Event model | T014 | P0 | NOT_STARTED |
-| [ ] | T021 | Design Booking model | T019, T020 | P0 | NOT_STARTED |
-| [ ] | T022 | Define relationships | T021 | P0 | NOT_STARTED |
-| [ ] | T023 | Add unique constraints | T022 | P0 | NOT_STARTED |
-| [ ] | T024 | Add database indexes | T022 | P0 | NOT_STARTED |
-| [ ] | T025 | Create Prisma migrations (incl. CHECK constraints) | T023, T024 | P0 | NOT_STARTED |
-| [ ] | T026 | Create seed data | T025 | P0 | NOT_STARTED |
-| [ ] | T027 | Test database relationships and constraints | T025, T026 | P0 | NOT_STARTED |
+| [x] | T019 | Design User model | T014 | P0 | COMPLETED |
+| [x] | T020 | Design Event model | T014 | P0 | COMPLETED |
+| [x] | T021 | Design Booking model | T019, T020 | P0 | COMPLETED |
+| [x] | T022 | Define relationships | T021 | P0 | COMPLETED |
+| [x] | T023 | Add unique constraints | T022 | P0 | COMPLETED |
+| [x] | T024 | Add database indexes | T022 | P0 | COMPLETED |
+| [x] | T025 | Create Prisma migrations (incl. CHECK constraints) | T023, T024 | P0 | COMPLETED |
+| [x] | T026 | Create seed data | T025 | P0 | COMPLETED |
+| [x] | T027 | Test database relationships and constraints | T025, T026 | P0 | COMPLETED |
 
 ### PHASE 3 — Authentication and Authorization  (0/9)
 
@@ -231,6 +231,7 @@ Each task's description and acceptance criteria come from the matching section o
 - **T009–T012 (COMPLETED):** Initialized React + Vite + Tailwind + TanStack Query + RHF + Zod + Axios + Lucide frontend and Express + TS + Helmet + CORS + Rate Limit + Swagger + Zod + Prisma backend with strict TypeScript (`tsconfig.base.json`), ESLint v9 flat config (`strictTypeChecked`, zero `any`), and Prettier.
 - **T013–T016 (COMPLETED):** Configured `.env.example` (placeholders only), `docker-compose.yml` (Postgres 17-alpine on host port 5433 to avoid local 5432 collision, plus backend and frontend Dockerfiles and `init-db.sql` creating `event_ticket_booking` and `event_ticket_booking_test`), and Prisma Client generation (`prisma/schema.prisma`).
 - **T017–T018 (COMPLETED):** Initialized Git (`main`), configured `.gitignore` and `.githooks/pre-commit`, verified `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`, `GET /api/health` (`database: "connected"`), `GET /api/docs.json` (200), and frontend preview (200).
+- **T019–T027 (COMPLETED):** Defined `User`, `Event`, `Booking` models, enums, relationships (`ON DELETE RESTRICT`), unique constraints, B-tree + `pg_trgm` GIN indexes, raw SQL CHECK constraints in `init_schema` migration, idempotent `seed.ts` (1 admin, 2 users, 12 events, 6 bookings), and verified via real PostgreSQL integration tests (`database.constraints.test.ts`).
 
 ## Known Issues
 
@@ -253,3 +254,4 @@ Each task's description and acceptance criteria come from the matching section o
 | Date | Suite | Command | Passed | Failed | Coverage | Notes |
 |---|---|---|---|---|---|---|
 | 2026-12-12 | Phase 1 setup smoke tests | `npm test` (backend + frontend Vitest) | 2 | 0 | N/A | Backend `appError.test.ts` (1/1) + Frontend `App.test.tsx` (1/1) |
+| 2026-12-12 | Phase 2 DB constraints & seed | `npm test` (backend + frontend Vitest) | 5 | 0 | N/A | `database.constraints.test.ts` (3/3), `appError.test.ts` (1/1), `App.test.tsx` (1/1) |
