@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import cors from 'cors';
 import express, { type Express, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
@@ -16,6 +17,12 @@ export function createApp(): Express {
   const app = express();
 
   app.use(helmet());
+
+  app.use((req, res, next) => {
+    const requestId = req.header('x-request-id') ?? crypto.randomUUID();
+    res.setHeader('x-request-id', requestId);
+    next();
+  });
 
   const allowedOrigins = env.CORS_ORIGIN.split(',').map((origin) => origin.trim());
   app.use(
