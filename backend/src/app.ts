@@ -6,7 +6,9 @@ import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
 import { swaggerSpec } from './config/swagger.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { adminRouter } from './routes/adminRoutes.js';
 import { authRouter } from './routes/authRoutes.js';
+import { bookingRouter } from './routes/bookingRoutes.js';
 import { eventRouter } from './routes/eventRoutes.js';
 import { healthRouter } from './routes/healthRoutes.js';
 
@@ -44,6 +46,8 @@ export function createApp(): Express {
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/events', eventRouter);
+  app.use('/api/bookings', bookingRouter);
+  app.use('/api/admin', adminRouter);
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   app.get('/api/docs.json', (_req: Request, res: Response) => {
     res.json(swaggerSpec);

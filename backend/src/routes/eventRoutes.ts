@@ -1,8 +1,10 @@
 import { Role } from '@prisma/client';
 import { Router } from 'express';
+import { bookingController } from '../controllers/bookingController.js';
 import { eventController } from '../controllers/eventController.js';
 import { authenticate, authorize } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validate.js';
+import { bookEventSchema } from '../validators/bookingValidators.js';
 import {
   addSeatsSchema,
   createEventSchema,
@@ -127,3 +129,17 @@ eventRouter.post(
   validate(addSeatsSchema),
   eventController.addSeats,
 );
+
+/**
+ * @openapi
+ * /events/{id}/book:
+ *   post:
+ *     tags: [Bookings]
+ *     summary: Book tickets for an upcoming event
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       201: { description: Booking confirmed }
+ *       409: { description: Insufficient seats or event started }
+ */
+eventRouter.post('/:id/book', validate(bookEventSchema), bookingController.book);
