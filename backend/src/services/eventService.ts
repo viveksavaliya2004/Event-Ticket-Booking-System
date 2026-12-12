@@ -1,6 +1,7 @@
 import { Prisma, Role, type Event, type EventCategory } from '@prisma/client';
 import { ConflictError, NotFoundError } from '../errors/AppError.js';
 import { eventRepository } from '../repositories/eventRepository.js';
+import { buildPaginationMeta, type PaginationMeta } from '../utils/pagination.js';
 import {
   parseDateParam,
   type CreateEventInput,
@@ -27,12 +28,7 @@ export interface EventDto {
   isSoldOut: boolean;
 }
 
-export interface PaginationMeta {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
+export type { PaginationMeta };
 
 export interface PaginatedEvents {
   items: EventDto[];
@@ -62,15 +58,6 @@ export function toEventDto(event: Event): EventDto {
     updatedAt: updatedAtDate.toISOString(),
     hasStarted: startsAtDate.getTime() <= Date.now(),
     isSoldOut: event.availableSeats === 0,
-  };
-}
-
-function buildPaginationMeta(page: number, limit: number, total: number): PaginationMeta {
-  return {
-    page,
-    limit,
-    total,
-    totalPages: Math.max(1, Math.ceil(total / limit)),
   };
 }
 
