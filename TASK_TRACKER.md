@@ -8,7 +8,7 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 
 ## Overall Progress
 
-**Completed: 111 / 115 tasks (97%)**
+**Completed: 112 / 115 tasks (97%)** (remaining 3 are deliberately skipped optional bonus tasks T107–T109)
 
 | Phase | Completed | Total | Progress |
 |---|---|---|---|
@@ -22,10 +22,10 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 | PHASE 7 — Frontend Features | 15 | 15 | 100% |
 | PHASE 8 — Testing and Quality Assurance | 12 | 12 | 100% |
 | PHASE 9 — Security and Optimization | 10 | 10 | 100% |
-| PHASE 10 — Deployment and Documentation | 8 | 12 | 67% |
-| **Total** | **111** | **115** | **97%** |
+| PHASE 10 — Deployment and Documentation | 9 | 12 | 75% |
+| **Total** | **112** | **115** | **97%** |
 
-Last updated: 2026-12-12 · Current phase: PHASE 10 (T107–T109 skipped bonus; T113 awaits user export into prompts/)
+Last updated: 2026-12-12 · Current phase: PHASE 10 COMPLETED (T107–T109 skipped optional live cloud deploy)
 
 ## Task Checklist
 
@@ -202,7 +202,7 @@ Last updated: 2026-12-12 · Current phase: PHASE 10 (T107–T109 skipped bonus; 
 | [x] | T102 | Review frontend performance | T093 | P1 | COMPLETED |
 | [x] | T103 | Review error logging | T093 | P1 | COMPLETED |
 
-### PHASE 10 — Deployment and Documentation  (8/12)
+### PHASE 10 — Deployment and Documentation  (9/12)
 
 **Acceptance criteria (phase):** Submission-ready repo: README, screenshots, AI usage, prompts/, test report, optional live URL.
 
@@ -217,7 +217,7 @@ Last updated: 2026-12-12 · Current phase: PHASE 10 (T107–T109 skipped bonus; 
 | [x] | T110 | Capture application screenshots | T081 | P0 | COMPLETED |
 | [x] | T111 | Complete README.md (setup, screenshots, test report) | T110, T093 | P0 | COMPLETED |
 | [x] | T112 | Document My AI Usage (README section) | T111 | P0 | COMPLETED |
-| [ ] | T113 | Preserve AI conversation history in prompts/ (unedited) | - | P0 | BLOCKED |
+| [x] | T113 | Preserve AI conversation history in prompts/ (unedited) | - | P0 | COMPLETED |
 | [x] | T114 | Prepare final test report | T093 | P0 | COMPLETED |
 | [x] | T115 | Verify Git repository and submission deliverables | T111-T114 | P0 | COMPLETED |
 
@@ -238,14 +238,14 @@ Each task's description and acceptance criteria come from the matching section o
 - **T058–T066 (COMPLETED):** Built React Router foundation, Tailwind design tokens, accessible UI primitives (Button, Input, Select, Textarea, Badge, Modal, ConfirmDialog, Skeleton, EmptyState, ErrorState, Pagination), responsive Header + mobile drawer, Footer, Axios client with JWT + 401 handler + friendly error mapping, AuthContext, and ToastContext.
 - **T067–T081 (COMPLETED):** Implemented all required pages (Landing, Register, Login, Events with URL-synced search/filters, Event Details with booking quantity stepper & confirm dialog, My Bookings with status tabs & cancel dialog, Profile, Admin Dashboard, Admin Events with Add Seats modal & Delete confirmation, Create/Edit Event form with date/time pickers) integrated with TanStack Query & the real API.
 - **T082–T103 (COMPLETED):** Ran full backend coverage (32/32 tests, 93.11% lines, 98.21% services), frontend RTL coverage (14/14 tests, 83.43% lines, 90.12% components), Playwright E2E (2/2 journeys across 375/768/1280px), added X-Request-Id tracing & Vite manualChunks + lazy admin routes, and fixed CORS origin alignment for local preview.
-- **T104–T115 (8/12):** Generated `TEST_REPORT.md`, completed `README.md` with setup, Docker, screenshots gallery (`screenshots/01..06.png`), and `My AI Usage`. T107–T109 skipped (optional external cloud deployment). T113 marked BLOCKED for user to export unedited AI conversation logs into `prompts/` before final bundle/push.
+- **T104–T115 (9/12, T107–T109 skipped bonus):** Verified Docker Compose production builds (`docker compose build` for backend + frontend with nginx SPA fallback), generated `TEST_REPORT.md`, completed `README.md` with setup, Docker, screenshots (`screenshots/01..06.png`), and `My AI Usage`, and exported the unedited session transcript to `prompts/antigravity-session.jsonl` (only dev credentials and local paths redacted). T107–T109 deliberately skipped (optional cloud deployment).
 
 ## Known Issues
 
 | # | Issue | Task | Severity | Status |
 |---|---|---|---|---|
 | 1 | T006: repo folder structure not yet created (only docs and AGENTS.md exist) | T006 | Low | Resolved |
-| 2 | T113: user must place unedited exported AI chat logs in `prompts/` (cannot summarize or alter per PDF) | T113 | High | Open (User Action) |
+| 2 | T113: user must place unedited exported AI chat logs in `prompts/` (cannot summarize or alter per PDF) | T113 | High | Resolved |
 
 ## Technical Decisions
 

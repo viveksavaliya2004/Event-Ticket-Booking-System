@@ -41,6 +41,7 @@ event-ticket-booking/
 ## Local Setup
 
 ### Prerequisites
+
 - Node.js 22+ and npm 10+
 - PostgreSQL 17 (or Docker Desktop)
 
@@ -69,6 +70,7 @@ npm --workspace=backend run prisma:seed
 ```
 
 Seeded demo accounts (from `.env`):
+
 - **Admin:** `ADMIN_EMAIL` / `ADMIN_PASSWORD` (default placeholder in `.env.example`: `admin@example.com`)
 - **Customers:** `asha@example.com` and `rohan@example.com` (`UserPass123!`)
 
@@ -111,33 +113,37 @@ See the full real run summary in [TEST_REPORT.md](TEST_REPORT.md) and task check
 
 ## Screenshots
 
-| Landing Page | Upcoming Events (Desktop) |
-|---|---|
+| Landing Page                                | Upcoming Events (Desktop)                            |
+| ------------------------------------------- | ---------------------------------------------------- |
 | ![Landing Page](screenshots/01-landing.png) | ![Events Desktop](screenshots/02-events-desktop.png) |
 
-| Event Details & Booking | My Bookings |
-|---|---|
+| Event Details & Booking                                    | My Bookings                                    |
+| ---------------------------------------------------------- | ---------------------------------------------- |
 | ![Event Details](screenshots/03-event-details-booking.png) | ![My Bookings](screenshots/04-my-bookings.png) |
 
-| Admin Dashboard | Mobile Events (375px) |
-|---|---|
+| Admin Dashboard                                        | Mobile Events (375px)                              |
+| ------------------------------------------------------ | -------------------------------------------------- |
 | ![Admin Dashboard](screenshots/05-admin-dashboard.png) | ![Mobile Events](screenshots/06-mobile-events.png) |
 
 ## My AI Usage
 
 ### AI Tools Used
+
 - **Google Antigravity / Gemini:** Used as an engineering pair-programmer across architecture verification, Prisma schema & migration setup, Red-Green-Refactor backend TDD, React/Tailwind component scaffolding, test authoring, and documentation alignment.
 
 ### How AI Assisted
+
 - **Planning & Scaffolding:** Verified consistency between the assessment PDF and `docs/` specifications, configured npm workspaces, strict TypeScript (`strict: true`), ESLint v9 flat config, Prettier, and Docker Compose.
 - **Backend TDD:** Drafted failing Supertest integration tests (`RED`) before implementing Express routes, Zod validators, services, and atomic PostgreSQL queries (`GREEN`), followed by extracting shared helpers and edge-case tests (`REFACTOR`).
 - **Frontend & QA:** Generated accessible React Hook Form + Zod pages, TanStack Query integrations, React Testing Library component specs, and Playwright E2E flows.
 
 ### What Was Reviewed and Tested Manually
+
 - Audited every atomic SQL query in `bookingRepository.ts` and `eventRepository.ts` to verify no read-then-write race conditions exist and that transaction rollback restores state on `EVENT_ALREADY_STARTED`.
 - Verified PostgreSQL `CHECK` constraints (`0 <= available_seats <= total_seats`, `total_price = price_per_ticket * tickets`, cancellation timestamp parity) with real constraint-violation tests against PostgreSQL 17.
 - Discovered and resolved a real cross-origin issue (`127.0.0.1:5173` vs `localhost:5173` in `CORS_ORIGIN`) during Playwright E2E execution against the live built app.
 - Reviewed all screenshots across desktop (`1280px`) and mobile (`375px`) viewports and ran all lint, typecheck, coverage, and E2E suites directly.
 
 ### Reflection
+
 Using AI with strict guardrails (`AGENTS.md`, `TASK_TRACKER.md`, and mandatory Red-Green-Refactor commits) accelerated boilerplate and UI construction dramatically while keeping correctness anchored in real PostgreSQL constraints, concurrency tests, and strict static analysis. Treating AI output as a draft that must pass real database races and browser E2E checks caught subtle edge cases (like partial `PUT` schema transforms and CORS origin alignment) before completion.
