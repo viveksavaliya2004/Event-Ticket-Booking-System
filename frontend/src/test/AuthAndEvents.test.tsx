@@ -12,6 +12,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { eventsApi } from '../services/eventsApi';
+import { bookingsApi } from '../services/bookingsApi';
 import type { EventItem } from '../types/api';
 import { ApiRequestError, getFriendlyErrorMessage } from '../utils/errorMessages';
 import {
@@ -166,6 +167,10 @@ describe('Auth pages, EventsPage, Header, Pagination, and Utils', () => {
   });
 
   it('renders Header mobile drawer, ProfilePage, Pagination, and utility formatters', async () => {
+    vi.spyOn(bookingsApi, 'listMine').mockResolvedValue({
+      items: [],
+      meta: { page: 1, limit: 50, total: 3, totalPages: 1 },
+    });
     const logoutMock = vi.fn();
     const user = userEvent.setup();
     const auth = createAuthMock({
@@ -193,6 +198,10 @@ describe('Auth pages, EventsPage, Header, Pagination, and Utils', () => {
     );
 
     expect(screen.getByText('Admin Dashboard')).toBeInTheDocument();
+    expect(screen.getByText('Administrator')).toBeInTheDocument();
+    expect(await screen.findByText('3')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Copy account ID' }));
+    expect(screen.getByText('Copied')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
     expect(screen.getByRole('dialog', { name: 'Mobile navigation' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Close navigation menu' }));
