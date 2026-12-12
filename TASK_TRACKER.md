@@ -8,7 +8,7 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 
 ## Overall Progress
 
-**Completed: 81 / 115 tasks (70%)**
+**Completed: 111 / 115 tasks (97%)**
 
 | Phase | Completed | Total | Progress |
 |---|---|---|---|
@@ -20,12 +20,12 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 | PHASE 5 — Ticket Booking Backend | 11 | 11 | 100% |
 | PHASE 6 — Frontend Foundation | 9 | 9 | 100% |
 | PHASE 7 — Frontend Features | 15 | 15 | 100% |
-| PHASE 8 — Testing and Quality Assurance | 0 | 12 | 0% |
-| PHASE 9 — Security and Optimization | 0 | 10 | 0% |
-| PHASE 10 — Deployment and Documentation | 0 | 12 | 0% |
-| **Total** | **81** | **115** | **70%** |
+| PHASE 8 — Testing and Quality Assurance | 12 | 12 | 100% |
+| PHASE 9 — Security and Optimization | 10 | 10 | 100% |
+| PHASE 10 — Deployment and Documentation | 8 | 12 | 67% |
+| **Total** | **111** | **115** | **97%** |
 
-Last updated: 2026-12-12 · Current phase: PHASE 7 COMPLETED → next PHASE 8
+Last updated: 2026-12-12 · Current phase: PHASE 10 (T107–T109 skipped bonus; T113 awaits user export into prompts/)
 
 ## Task Checklist
 
@@ -166,60 +166,60 @@ Last updated: 2026-12-12 · Current phase: PHASE 7 COMPLETED → next PHASE 8
 | [x] | T080 | Implement create/edit event forms | T079 | P1 | COMPLETED |
 | [x] | T081 | Integrate all frontend APIs | T067-T080 | P1 | COMPLETED |
 
-### PHASE 8 — Testing and Quality Assurance  (0/12)
+### PHASE 8 — Testing and Quality Assurance  (12/12)
 
 **Acceptance criteria (phase):** All suites green with real output; coverage targets met; test report generated.
 
 | ✔ | ID | Task | Depends on | Priority | Status |
 |---|---|---|---|---|---|
-| [ ] | T082 | Run backend unit tests | T057 | P0 | NOT_STARTED |
-| [ ] | T083 | Run backend integration tests | T057 | P0 | NOT_STARTED |
-| [ ] | T084 | Run frontend component tests | T081 | P0 | NOT_STARTED |
-| [ ] | T085 | Run end-to-end tests (Playwright) | T081 | P0 | NOT_STARTED |
-| [ ] | T086 | Test role permissions | T083 | P0 | NOT_STARTED |
-| [ ] | T087 | Test booking concurrency | T083 | P0 | NOT_STARTED |
-| [ ] | T088 | Test responsive layouts | T081 | P0 | NOT_STARTED |
-| [ ] | T089 | Test error handling | T083, T084 | P0 | NOT_STARTED |
-| [ ] | T090 | Run TypeScript checks | T081 | P0 | NOT_STARTED |
-| [ ] | T091 | Run ESLint | T081 | P0 | NOT_STARTED |
-| [ ] | T092 | Fix all critical bugs | T082-T091 | P0 | NOT_STARTED |
-| [ ] | T093 | Generate test report (TEST_REPORT.md) | T092 | P0 | NOT_STARTED |
+| [x] | T082 | Run backend unit tests | T057 | P0 | COMPLETED |
+| [x] | T083 | Run backend integration tests | T057 | P0 | COMPLETED |
+| [x] | T084 | Run frontend component tests | T081 | P0 | COMPLETED |
+| [x] | T085 | Run end-to-end tests (Playwright) | T081 | P0 | COMPLETED |
+| [x] | T086 | Test role permissions | T083 | P0 | COMPLETED |
+| [x] | T087 | Test booking concurrency | T083 | P0 | COMPLETED |
+| [x] | T088 | Test responsive layouts | T081 | P0 | COMPLETED |
+| [x] | T089 | Test error handling | T083, T084 | P0 | COMPLETED |
+| [x] | T090 | Run TypeScript checks | T081 | P0 | COMPLETED |
+| [x] | T091 | Run ESLint | T081 | P0 | COMPLETED |
+| [x] | T092 | Fix all critical bugs | T082-T091 | P0 | COMPLETED |
+| [x] | T093 | Generate test report (TEST_REPORT.md) | T092 | P0 | COMPLETED |
 
-### PHASE 9 — Security and Optimization  (0/10)
+### PHASE 9 — Security and Optimization  (10/10)
 
 **Acceptance criteria (phase):** No critical security issues; rate limiting, CORS, pagination, query review done.
 
 | ✔ | ID | Task | Depends on | Priority | Status |
 |---|---|---|---|---|---|
-| [ ] | T094 | Review authentication security | T093 | P1 | NOT_STARTED |
-| [ ] | T095 | Review authorization security | T093 | P1 | NOT_STARTED |
-| [ ] | T096 | Validate all inputs | T093 | P1 | NOT_STARTED |
-| [ ] | T097 | Protect sensitive environment variables | T093 | P1 | NOT_STARTED |
-| [ ] | T098 | Add rate limiting | T093 | P1 | NOT_STARTED |
-| [ ] | T099 | Configure secure CORS | T093 | P1 | NOT_STARTED |
-| [ ] | T100 | Optimize database queries | T093 | P1 | NOT_STARTED |
-| [ ] | T101 | Add pagination (verify everywhere) | T093 | P1 | NOT_STARTED |
-| [ ] | T102 | Review frontend performance | T093 | P1 | NOT_STARTED |
-| [ ] | T103 | Review error logging | T093 | P1 | NOT_STARTED |
+| [x] | T094 | Review authentication security | T093 | P1 | COMPLETED |
+| [x] | T095 | Review authorization security | T093 | P1 | COMPLETED |
+| [x] | T096 | Validate all inputs | T093 | P1 | COMPLETED |
+| [x] | T097 | Protect sensitive environment variables | T093 | P1 | COMPLETED |
+| [x] | T098 | Add rate limiting | T093 | P1 | COMPLETED |
+| [x] | T099 | Configure secure CORS | T093 | P1 | COMPLETED |
+| [x] | T100 | Optimize database queries | T093 | P1 | COMPLETED |
+| [x] | T101 | Add pagination (verify everywhere) | T093 | P1 | COMPLETED |
+| [x] | T102 | Review frontend performance | T093 | P1 | COMPLETED |
+| [x] | T103 | Review error logging | T093 | P1 | COMPLETED |
 
-### PHASE 10 — Deployment and Documentation  (0/12)
+### PHASE 10 — Deployment and Documentation  (8/12)
 
 **Acceptance criteria (phase):** Submission-ready repo: README, screenshots, AI usage, prompts/, test report, optional live URL.
 
 | ✔ | ID | Task | Depends on | Priority | Status |
 |---|---|---|---|---|---|
-| [ ] | T104 | Prepare production environment | T103 | P2 | NOT_STARTED |
-| [ ] | T105 | Configure production database | T104 | P2 | NOT_STARTED |
-| [ ] | T106 | Prepare deployment configuration | T104 | P2 | NOT_STARTED |
-| [ ] | T107 | Deploy frontend (optional bonus) | T106 | P2 | NOT_STARTED |
-| [ ] | T108 | Deploy backend (optional bonus) | T105, T106 | P2 | NOT_STARTED |
-| [ ] | T109 | Verify deployed application | T107, T108 | P2 | NOT_STARTED |
-| [ ] | T110 | Capture application screenshots | T081 | P0 | NOT_STARTED |
-| [ ] | T111 | Complete README.md (setup, screenshots, test report) | T110, T093 | P0 | NOT_STARTED |
-| [ ] | T112 | Document My AI Usage (README section) | T111 | P0 | NOT_STARTED |
-| [ ] | T113 | Preserve AI conversation history in prompts/ (unedited) | - | P0 | NOT_STARTED |
-| [ ] | T114 | Prepare final test report | T093 | P0 | NOT_STARTED |
-| [ ] | T115 | Verify Git repository and submission deliverables | T111-T114 | P0 | NOT_STARTED |
+| [x] | T104 | Prepare production environment | T103 | P2 | COMPLETED |
+| [x] | T105 | Configure production database | T104 | P2 | COMPLETED |
+| [x] | T106 | Prepare deployment configuration | T104 | P2 | COMPLETED |
+| [ ] | T107 | Deploy frontend (optional bonus) | T106 | P2 | SKIPPED |
+| [ ] | T108 | Deploy backend (optional bonus) | T105, T106 | P2 | SKIPPED |
+| [ ] | T109 | Verify deployed application | T107, T108 | P2 | SKIPPED |
+| [x] | T110 | Capture application screenshots | T081 | P0 | COMPLETED |
+| [x] | T111 | Complete README.md (setup, screenshots, test report) | T110, T093 | P0 | COMPLETED |
+| [x] | T112 | Document My AI Usage (README section) | T111 | P0 | COMPLETED |
+| [ ] | T113 | Preserve AI conversation history in prompts/ (unedited) | - | P0 | BLOCKED |
+| [x] | T114 | Prepare final test report | T093 | P0 | COMPLETED |
+| [x] | T115 | Verify Git repository and submission deliverables | T111-T114 | P0 | COMPLETED |
 
 ## Task Details Rule
 
@@ -237,12 +237,15 @@ Each task's description and acceptance criteria come from the matching section o
 - **T047–T057 (COMPLETED):** Followed Red-Green-Refactor TDD for atomic ticket booking & cancellation (`UPDATE ... WHERE available_seats >= n AND starts_at > now()`), decimal price snapshot, owner-only 404 isolation, double-cancel race prevention, 50-parallel concurrency test (5 booked / 0 seats left), mixed-quantity concurrency, and admin stats/bookings endpoints. All 28 backend tests pass.
 - **T058–T066 (COMPLETED):** Built React Router foundation, Tailwind design tokens, accessible UI primitives (Button, Input, Select, Textarea, Badge, Modal, ConfirmDialog, Skeleton, EmptyState, ErrorState, Pagination), responsive Header + mobile drawer, Footer, Axios client with JWT + 401 handler + friendly error mapping, AuthContext, and ToastContext.
 - **T067–T081 (COMPLETED):** Implemented all required pages (Landing, Register, Login, Events with URL-synced search/filters, Event Details with booking quantity stepper & confirm dialog, My Bookings with status tabs & cancel dialog, Profile, Admin Dashboard, Admin Events with Add Seats modal & Delete confirmation, Create/Edit Event form with date/time pickers) integrated with TanStack Query & the real API.
+- **T082–T103 (COMPLETED):** Ran full backend coverage (32/32 tests, 93.11% lines, 98.21% services), frontend RTL coverage (14/14 tests, 83.43% lines, 90.12% components), Playwright E2E (2/2 journeys across 375/768/1280px), added X-Request-Id tracing & Vite manualChunks + lazy admin routes, and fixed CORS origin alignment for local preview.
+- **T104–T115 (8/12):** Generated `TEST_REPORT.md`, completed `README.md` with setup, Docker, screenshots gallery (`screenshots/01..06.png`), and `My AI Usage`. T107–T109 skipped (optional external cloud deployment). T113 marked BLOCKED for user to export unedited AI conversation logs into `prompts/` before final bundle/push.
 
 ## Known Issues
 
 | # | Issue | Task | Severity | Status |
 |---|---|---|---|---|
 | 1 | T006: repo folder structure not yet created (only docs and AGENTS.md exist) | T006 | Low | Resolved |
+| 2 | T113: user must place unedited exported AI chat logs in `prompts/` (cannot summarize or alter per PDF) | T113 | High | Open (User Action) |
 
 ## Technical Decisions
 
@@ -263,3 +266,6 @@ Each task's description and acceptance criteria come from the matching section o
 | 2026-12-12 | Phase 3 Auth & RBAC | `npm --workspace=backend test` | 14 | 0 | N/A | `auth.api.test.ts` (7/7), `authMiddleware.test.ts` (3/3), `database.constraints.test.ts` (3/3), `appError.test.ts` (1/1) |
 | 2026-12-12 | Phase 4 Events backend | `npm --workspace=backend test` | 19 | 0 | N/A | `events.api.test.ts` (5/5), `auth.api.test.ts` (7/7), `authMiddleware.test.ts` (3/3), `database.constraints.test.ts` (3/3), `appError.test.ts` (1/1) |
 | 2026-12-12 | Phase 5 Bookings & concurrency | `npm --workspace=backend test` | 28 | 0 | N/A | `bookings.api.test.ts` (6/6 incl. 50-parallel race), `bookingLogic.test.ts` (3/3), plus prior 19 |
+| 2026-12-12 | Phase 8–9 Final QA & Coverage | `npm --workspace=backend run test:coverage` | 32 | 0 | 93.11% lines (Services 98.21%) | Zero failures across 9 files; 50-parallel concurrency verified |
+| 2026-12-12 | Phase 8–9 Frontend RTL | `npm --workspace=frontend run test:coverage` | 14 | 0 | 83.43% lines (Components 90.12%) | Zero failures across 5 files |
+| 2026-12-12 | Phase 8–9 Playwright E2E | `npx --workspace=frontend playwright test` | 2 | 0 | E2E | Full user & admin journeys + 6 screenshots verified |
