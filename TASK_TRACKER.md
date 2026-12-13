@@ -8,7 +8,7 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 
 ## Overall Progress
 
-**Completed: 112 / 115 tasks (97%)** (remaining 3 are deliberately skipped optional bonus tasks T107–T109)
+**Completed: 111 / 115 tasks (97%)** (T107–T109 skipped optional bonus; T113 awaits user export into `prompts/`)
 
 | Phase | Completed | Total | Progress |
 |---|---|---|---|
@@ -22,10 +22,10 @@ Priority: P0 = critical / mandatory, P1 = high, P2 = medium / bonus
 | PHASE 7 — Frontend Features | 15 | 15 | 100% |
 | PHASE 8 — Testing and Quality Assurance | 12 | 12 | 100% |
 | PHASE 9 — Security and Optimization | 10 | 10 | 100% |
-| PHASE 10 — Deployment and Documentation | 9 | 12 | 75% |
-| **Total** | **112** | **115** | **97%** |
+| PHASE 10 — Deployment and Documentation | 8 | 12 | 67% |
+| **Total** | **111** | **115** | **97%** |
 
-Last updated: 2026-12-12 · Current phase: PHASE 10 COMPLETED (T107–T109 skipped optional live cloud deploy)
+Last updated: 2026-12-13 · Current phase: PHASE 10 (T107–T109 skipped optional bonus; T113 pending prompts/ export)
 
 ## Task Checklist
 
@@ -202,7 +202,7 @@ Last updated: 2026-12-12 · Current phase: PHASE 10 COMPLETED (T107–T109 skipp
 | [x] | T102 | Review frontend performance | T093 | P1 | COMPLETED |
 | [x] | T103 | Review error logging | T093 | P1 | COMPLETED |
 
-### PHASE 10 — Deployment and Documentation  (9/12)
+### PHASE 10 — Deployment and Documentation  (8/12)
 
 **Acceptance criteria (phase):** Submission-ready repo: README, screenshots, AI usage, prompts/, test report, optional live URL.
 
@@ -217,7 +217,7 @@ Last updated: 2026-12-12 · Current phase: PHASE 10 COMPLETED (T107–T109 skipp
 | [x] | T110 | Capture application screenshots | T081 | P0 | COMPLETED |
 | [x] | T111 | Complete README.md (setup, screenshots, test report) | T110, T093 | P0 | COMPLETED |
 | [x] | T112 | Document My AI Usage (README section) | T111 | P0 | COMPLETED |
-| [x] | T113 | Preserve AI conversation history in prompts/ (unedited) | - | P0 | COMPLETED |
+| [ ] | T113 | Preserve AI conversation history in prompts/ (unedited) | - | P0 | NOT_STARTED |
 | [x] | T114 | Prepare final test report | T093 | P0 | COMPLETED |
 | [x] | T115 | Verify Git repository and submission deliverables | T111-T114 | P0 | COMPLETED |
 
