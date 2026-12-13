@@ -129,7 +129,7 @@ See the full real run summary in [TEST_REPORT.md](TEST_REPORT.md) and task check
 
 ### AI Tools Used
 
-- **Google Antigravity / Gemini:** Used as an engineering pair-programmer across architecture verification, Prisma schema & migration setup, Red-Green-Refactor backend TDD, React/Tailwind component scaffolding, test authoring, and documentation alignment.
+- **Google Antigravity (`Gemini 4 Hydrogen`):** Used as an AI co-author and engineering pair-programmer across architecture verification, Prisma schema & migration setup, Red-Green-Refactor backend TDD, HttpOnly refresh cookie & in-memory JWT security hardening, React/Tailwind component scaffolding, test authoring, and documentation alignment.
 
 ### How AI Assisted
 
