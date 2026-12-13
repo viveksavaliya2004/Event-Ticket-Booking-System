@@ -17,7 +17,11 @@ export const eventFormSchema = z.object({
   ticketPrice: z.coerce
     .number({ invalid_type_error: 'Ticket price must be a number' })
     .min(0, 'Price cannot be negative')
-    .max(1_000_000, 'Price is too large'),
+    .max(1_000_000, 'Price is too large')
+    .refine(
+      (value) => Math.abs(Math.round(value * 100) - value * 100) < 1e-6,
+      'Ticket price may have at most 2 decimal places',
+    ),
   totalSeats: z.coerce
     .number({ invalid_type_error: 'Total seats must be a number' })
     .int('Seats must be a whole number')

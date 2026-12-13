@@ -45,6 +45,7 @@ export function AdminEventFormPage(): JSX.Element {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
@@ -104,6 +105,25 @@ export function AdminEventFormPage(): JSX.Element {
     },
   });
 
+  const bookedSeats = existingQuery.data
+    ? Math.max(0, existingQuery.data.totalSeats - existingQuery.data.availableSeats)
+    : 0;
+
+  const onFormSubmit = (values: EventFormValues): void => {
+    const startsAtIso = combineLocalDateAndTimeToIso(values.eventDate, values.eventTime);
+    if (!isEdit && new Date(startsAtIso).getTime() <= Date.now()) {
+      setError('eventDate', { message: 'Event date and time must be in the future' });
+      return;
+    }
+    if (isEdit && values.totalSeats < bookedSeats) {
+      setError('totalSeats', {
+        message: `Total seats cannot be lower than already booked seats (${String(bookedSeats)})`,
+      });
+      return;
+    }
+    saveMutation.mutate(values);
+  };
+
   if (isEdit && existingQuery.isLoading) {
     return (
       <div className="mx-auto max-w-2xl">
@@ -129,7 +149,7 @@ export function AdminEventFormPage(): JSX.Element {
     <div className="mx-auto max-w-2xl space-y-6">
       <Link
         to="/admin/events"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700"
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700 sm:min-h-0"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to Manage Events
@@ -147,9 +167,7 @@ export function AdminEventFormPage(): JSX.Element {
 
         <form
           onSubmit={(e) => {
-            void handleSubmit((values) => {
-              saveMutation.mutate(values);
-            })(e);
+            void handleSubmit(onFormSubmit)(e);
           }}
           noValidate
           className="mt-6 space-y-4"
@@ -227,8 +245,13 @@ export function AdminEventFormPage(): JSX.Element {
             <Input
               label="Total Seats"
               type="number"
-              min="1"
+              min={isEdit ? Math.max(1, bookedSeats) : 1}
               required
+              helperText={
+                isEdit && existingQuery.data
+                  ? `${String(bookedSeats)} seat(s) booked · ${String(existingQuery.data.availableSeats)} currently available`
+                  : undefined
+              }
               error={errors.totalSeats?.message}
               {...register('totalSeats')}
             />
@@ -238,6 +261,7 @@ export function AdminEventFormPage(): JSX.Element {
             label="Cover Image URL (optional)"
             type="url"
             placeholder="https://images.unsplash.com/..."
+            helperText="Optional HTTPS URL; a themed gradient banner is displayed if left blank."
             error={errors.imageUrl?.message}
             {...register('imageUrl')}
           />
