@@ -1,11 +1,12 @@
 import { LogOut, Menu, Shield, Ticket, User as UserIcon, X } from 'lucide-react';
-import { useEffect, useState, type JSX } from 'react';
+import { useCallback, useRef, useState, type JSX } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Button } from './Button';
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
-  return `rounded-lg px-3 py-2 text-sm font-medium transition ${
+  return `inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition md:min-h-[36px] ${
     isActive
       ? 'bg-brand-50 text-brand-700'
       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -16,19 +17,13 @@ export function Header(): JSX.Element {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        setDrawerOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [drawerOpen]);
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+  }, []);
+
+  useFocusTrap(drawerRef, drawerOpen, closeDrawer);
 
   const handleLogout = async (): Promise<void> => {
     setDrawerOpen(false);
@@ -92,7 +87,7 @@ export function Header(): JSX.Element {
               </NavLink>
               <Link
                 to="/register"
-                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 md:min-h-[40px]"
               >
                 Get Started
               </Link>
@@ -123,13 +118,15 @@ export function Header(): JSX.Element {
           }}
         >
           <div
+            ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
+            tabIndex={-1}
             onClick={(e) => {
               e.stopPropagation();
             }}
-            className="flex h-full w-72 flex-col bg-white p-5 shadow-xl"
+            className="flex h-full w-72 flex-col bg-white p-5 shadow-xl focus:outline-none"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <span className="font-heading text-base font-bold text-slate-900">Menu</span>

@@ -1,5 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Calendar, CheckCircle2, MapPin, Minus, Plus, Ticket } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Minus,
+  Plus,
+  Ticket,
+  XCircle,
+} from 'lucide-react';
 import { useState, type JSX } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Badge } from '../components/Badge';
@@ -41,6 +52,7 @@ export function EventDetailsPage(): JSX.Element {
       void queryClient.invalidateQueries({ queryKey: ['event', id] });
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
     },
     onError: (error) => {
       setConfirmOpen(false);
@@ -115,8 +127,18 @@ export function EventDetailsPage(): JSX.Element {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="brand">{formatCategoryLabel(event.category)}</Badge>
                 <Badge tone="neutral">{event.eventCode}</Badge>
-                {event.hasStarted && <Badge tone="neutral">Started</Badge>}
-                {!event.hasStarted && event.isSoldOut && <Badge tone="danger">Sold out</Badge>}
+                {event.hasStarted && (
+                  <Badge tone="neutral">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    Started
+                  </Badge>
+                )}
+                {!event.hasStarted && event.isSoldOut && (
+                  <Badge tone="danger">
+                    <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    Sold out
+                  </Badge>
+                )}
               </div>
 
               <h1 className="font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -158,11 +180,18 @@ export function EventDetailsPage(): JSX.Element {
             <div className="mt-3 flex items-center justify-between text-sm">
               <span className="text-slate-600">Availability</span>
               {event.isSoldOut ? (
-                <Badge tone="danger">Sold out</Badge>
+                <Badge tone="danger">
+                  <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Sold out
+                </Badge>
               ) : event.availableSeats <= 10 ? (
-                <Badge tone="warning">{event.availableSeats} seats left</Badge>
+                <Badge tone="warning">
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  {event.availableSeats} seats left
+                </Badge>
               ) : (
                 <Badge tone="success">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {event.availableSeats} / {event.totalSeats} available
                 </Badge>
               )}

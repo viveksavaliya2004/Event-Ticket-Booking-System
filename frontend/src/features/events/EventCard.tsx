@@ -1,4 +1,12 @@
-import { Calendar, MapPin, Ticket } from 'lucide-react';
+import {
+  AlertTriangle,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Ticket,
+  XCircle,
+} from 'lucide-react';
 import type { JSX } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/Badge';
@@ -61,8 +69,18 @@ export function EventCard({ event }: EventCardProps): JSX.Element {
           <Badge tone="brand" className="bg-white/95 shadow-xs backdrop-blur">
             {formatCategoryLabel(event.category)}
           </Badge>
-          {event.hasStarted && <Badge tone="neutral">Started</Badge>}
-          {!event.hasStarted && event.isSoldOut && <Badge tone="danger">Sold out</Badge>}
+          {event.hasStarted && (
+            <Badge tone="neutral">
+              <Clock className="h-3 w-3" aria-hidden="true" />
+              Started
+            </Badge>
+          )}
+          {!event.hasStarted && event.isSoldOut && (
+            <Badge tone="danger">
+              <XCircle className="h-3 w-3" aria-hidden="true" />
+              Sold out
+            </Badge>
+          )}
         </div>
       </div>
 
@@ -95,11 +113,19 @@ export function EventCard({ event }: EventCardProps): JSX.Element {
             </div>
             <div className="text-right">
               {event.isSoldOut ? (
-                <Badge tone="danger">0 seats left</Badge>
+                <Badge tone="danger">
+                  <XCircle className="h-3 w-3" aria-hidden="true" />0 seats left
+                </Badge>
               ) : event.availableSeats <= 10 ? (
-                <Badge tone="warning">Only {event.availableSeats} left</Badge>
+                <Badge tone="warning">
+                  <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                  Only {event.availableSeats} left
+                </Badge>
               ) : (
-                <Badge tone="success">{event.availableSeats} seats left</Badge>
+                <Badge tone="success">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  {event.availableSeats} seats left
+                </Badge>
               )}
             </div>
           </div>

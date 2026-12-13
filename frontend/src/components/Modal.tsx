@@ -1,35 +1,34 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type JSX, type ReactNode } from 'react';
+import { useId, useRef, type JSX, type ReactNode } from 'react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
+
+type ModalSize = 'md' | 'lg' | '2xl';
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  size?: ModalSize;
   children: ReactNode;
 }
 
-export function Modal({ isOpen, onClose, title, children }: ModalProps): JSX.Element | null {
+const SIZE_CLASSES: Record<ModalSize, string> = {
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  '2xl': 'max-w-2xl',
+};
+
+export function Modal({
+  isOpen,
+  onClose,
+  title,
+  size = 'md',
+  children,
+}: ModalProps): JSX.Element | null {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    dialogRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      previouslyFocused?.focus();
-    };
-  }, [isOpen, onClose]);
+  useFocusTrap(dialogRef, isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -47,7 +46,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps): JSX.Ele
         onClick={(e) => {
           e.stopPropagation();
         }}
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl focus:outline-none"
+        className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl focus:outline-none ${SIZE_CLASSES[size]}`}
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="font-heading text-lg font-semibold text-slate-900">
@@ -57,7 +56,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps): JSX.Ele
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:min-h-[36px] sm:min-w-[36px]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

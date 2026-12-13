@@ -113,7 +113,7 @@ export function EventsPage(): JSX.Element {
               onClick={() => {
                 updateFilters({ ...filters, category: cat.value, page: 1 });
               }}
-              className={`min-h-[36px] rounded-full border px-3.5 py-1 text-sm font-medium transition ${
+              className={`min-h-[44px] rounded-full border px-3.5 py-1 text-sm font-medium transition sm:min-h-[36px] ${
                 isActive
                   ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'

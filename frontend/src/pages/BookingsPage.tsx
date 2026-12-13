@@ -40,6 +40,7 @@ export function BookingsPage(): JSX.Element {
       void queryClient.invalidateQueries({ queryKey: ['bookings'] });
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['event', updated.eventId] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
     },
     onError: (error) => {
       setCancelTarget(null);
@@ -80,7 +81,7 @@ export function BookingsPage(): JSX.Element {
                 setStatusTab(tab.value);
                 setPage(1);
               }}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+              className={`min-h-[44px] rounded-lg px-3 py-1.5 text-sm font-medium transition sm:min-h-[36px] ${
                 statusTab === tab.value
                   ? 'bg-brand-600 text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
