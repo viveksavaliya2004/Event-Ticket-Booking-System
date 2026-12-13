@@ -24,12 +24,27 @@ const authRateLimiter = rateLimit({
   },
 });
 
+const refreshRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: env.NODE_ENV === 'test' ? 1000 : 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Too many token refresh requests, please try again later',
+      details: [],
+    },
+  },
+});
+
 /**
  * @openapi
  * /auth/register:
  *   post:
  *     tags: [Auth]
- *     summary: Register a new user account
+ *     summary: Register a new user account and issue HttpOnly refresh cookie
  *     requestBody:
  *       required: true
  *       content:
@@ -42,7 +57,7 @@ const authRateLimiter = rateLimit({
  *               email: { type: string, format: email }
  *               password: { type: string, minLength: 8 }
  *     responses:
- *       201: { description: User registered }
+ *       201: { description: User registered with short-lived access token and HttpOnly refresh cookie }
  *       400: { description: Validation error }
  *       409: { description: Email already taken }
  */
@@ -53,7 +68,7 @@ authRouter.post('/register', authRateLimiter, validate(registerSchema), authCont
  * /auth/login:
  *   post:
  *     tags: [Auth]
- *     summary: Log in with email and password
+ *     summary: Log in with email and password and issue HttpOnly refresh cookie
  *     requestBody:
  *       required: true
  *       content:
@@ -69,6 +84,29 @@ authRouter.post('/register', authRateLimiter, validate(registerSchema), authCont
  *       401: { description: Invalid credentials }
  */
 authRouter.post('/login', authRateLimiter, validate(loginSchema), authController.login);
+
+/**
+ * @openapi
+ * /auth/refresh:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Rotate HttpOnly refresh cookie and issue a fresh short-lived access token
+ *     responses:
+ *       200: { description: Fresh access token and rotated refresh cookie issued }
+ *       401: { description: Missing, expired, or revoked refresh token }
+ */
+authRouter.post('/refresh', refreshRateLimiter, authController.refresh);
+
+/**
+ * @openapi
+ * /auth/logout:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Revoke refresh token in DB and clear HttpOnly refresh cookie
+ *     responses:
+ *       200: { description: Session logged out }
+ */
+authRouter.post('/logout', authController.logout);
 
 /**
  * @openapi

@@ -1,12 +1,15 @@
+import crypto from 'node:crypto';
 import { Role, type User } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { ConflictError, UnauthorizedError } from '../errors/AppError.js';
+import { refreshTokenRepository } from '../repositories/refreshTokenRepository.js';
 import { userRepository } from '../repositories/userRepository.js';
 import type { LoginInput, RegisterInput } from '../validators/authValidators.js';
 
 const BCRYPT_COST = 12;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface PublicUserDto {
   id: string;
@@ -16,9 +19,11 @@ export interface PublicUserDto {
   createdAt: string;
 }
 
-export interface AuthResult {
+export interface AuthSessionResult {
   user: PublicUserDto;
   token: string;
+  refreshToken: string;
+  refreshMaxAgeMs: number;
 }
 
 export function toPublicUserDto(user: User): PublicUserDto {
@@ -39,8 +44,36 @@ function signAccessToken(user: User): string {
   return jwt.sign({ role: user.role }, env.JWT_SECRET, options);
 }
 
+function generateRawRefreshToken(): string {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+export function hashRefreshToken(rawToken: string): string {
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
+}
+
+async function issueSession(user: User): Promise<AuthSessionResult> {
+  const refreshMaxAgeMs = env.REFRESH_TOKEN_EXPIRES_DAYS * DAY_MS;
+  const rawRefreshToken = generateRawRefreshToken();
+  const expiresAt = new Date(Date.now() + refreshMaxAgeMs);
+
+  await refreshTokenRepository.create({
+    userId: user.id,
+    tokenHash: hashRefreshToken(rawRefreshToken),
+    familyId: crypto.randomUUID(),
+    expiresAt,
+  });
+
+  return {
+    user: toPublicUserDto(user),
+    token: signAccessToken(user),
+    refreshToken: rawRefreshToken,
+    refreshMaxAgeMs,
+  };
+}
+
 export const authService = {
-  async register(input: RegisterInput): Promise<AuthResult> {
+  async register(input: RegisterInput): Promise<AuthSessionResult> {
     const existing = await userRepository.findByEmail(input.email);
     if (existing) {
       throw new ConflictError('EMAIL_TAKEN', 'An account with this email already exists');
@@ -53,11 +86,10 @@ export const authService = {
       passwordHash,
     });
 
-    const token = signAccessToken(user);
-    return { user: toPublicUserDto(user), token };
+    return issueSession(user);
   },
 
-  async login(input: LoginInput): Promise<AuthResult> {
+  async login(input: LoginInput): Promise<AuthSessionResult> {
     const user = await userRepository.findByEmail(input.email);
     if (!user) {
       throw new UnauthorizedError('INVALID_CREDENTIALS', 'Invalid email or password');
@@ -68,8 +100,86 @@ export const authService = {
       throw new UnauthorizedError('INVALID_CREDENTIALS', 'Invalid email or password');
     }
 
-    const token = signAccessToken(user);
-    return { user: toPublicUserDto(user), token };
+    return issueSession(user);
+  },
+
+  async refreshSession(rawRefreshToken: string | undefined): Promise<AuthSessionResult> {
+    if (!rawRefreshToken) {
+      throw new UnauthorizedError('UNAUTHENTICATED', 'Refresh token missing');
+    }
+
+    const tokenHash = hashRefreshToken(rawRefreshToken);
+    const now = new Date();
+    const refreshMaxAgeMs = env.REFRESH_TOKEN_EXPIRES_DAYS * DAY_MS;
+    const nextRawToken = generateRawRefreshToken();
+
+    type RotationOutcome =
+      | { status: 'ROTATED'; user: User }
+      | { status: 'NOT_FOUND' }
+      | { status: 'COMPROMISED'; familyId: string }
+      | { status: 'EXPIRED'; tokenId: string };
+
+    const outcome = await refreshTokenRepository.runInTransaction<RotationOutcome>(async (tx) => {
+      const existing = await refreshTokenRepository.findByTokenHashWithUserInTx(tx, tokenHash);
+      if (!existing) {
+        return { status: 'NOT_FOUND' };
+      }
+
+      if (existing.revokedAt !== null) {
+        return { status: 'COMPROMISED', familyId: existing.familyId };
+      }
+
+      if (existing.expiresAt.getTime() <= now.getTime()) {
+        return { status: 'EXPIRED', tokenId: existing.id };
+      }
+
+      const nextRecord = await refreshTokenRepository.createInTx(tx, {
+        userId: existing.userId,
+        tokenHash: hashRefreshToken(nextRawToken),
+        familyId: existing.familyId,
+        expiresAt: new Date(now.getTime() + refreshMaxAgeMs),
+      });
+
+      const rotated = await refreshTokenRepository.markRotatedIfActiveInTx(
+        tx,
+        existing.id,
+        nextRecord.id,
+        now,
+      );
+
+      if (!rotated) {
+        return { status: 'COMPROMISED', familyId: existing.familyId };
+      }
+
+      return { status: 'ROTATED', user: existing.user };
+    });
+
+    if (outcome.status === 'NOT_FOUND') {
+      throw new UnauthorizedError('UNAUTHENTICATED', 'Invalid refresh token');
+    }
+
+    if (outcome.status === 'COMPROMISED') {
+      // Persist family-wide revocation outside the transaction so replay detection is never rolled back.
+      await refreshTokenRepository.revokeFamily(outcome.familyId, now);
+      throw new UnauthorizedError('UNAUTHENTICATED', 'Refresh token has been revoked');
+    }
+
+    if (outcome.status === 'EXPIRED') {
+      await refreshTokenRepository.revokeById(outcome.tokenId, now);
+      throw new UnauthorizedError('UNAUTHENTICATED', 'Refresh token has expired');
+    }
+
+    return {
+      user: toPublicUserDto(outcome.user),
+      token: signAccessToken(outcome.user),
+      refreshToken: nextRawToken,
+      refreshMaxAgeMs,
+    };
+  },
+
+  async logout(rawRefreshToken: string | undefined): Promise<void> {
+    if (!rawRefreshToken) return;
+    await refreshTokenRepository.revokeByTokenHash(hashRefreshToken(rawRefreshToken), new Date());
   },
 
   async getCurrentUser(userId: string): Promise<PublicUserDto> {
