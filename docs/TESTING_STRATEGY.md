@@ -20,7 +20,7 @@ Event Ticket Booking System · Version 1.0
 
 ## 3. Unit Testing
 
-- Auth service: password hashing and comparison, token creation and verification, role claims.
+- Auth service: password hashing and comparison, short-lived access token creation and verification, refresh token SHA-256 hashing, rotation, replay-family revocation, and logout revocation.
 - Event service: event-code normalisation, date and range validation, seat-delta logic on update.
 - Booking service: quantity validation, total price calculation (decimal-safe), error mapping when the conditional update affects zero rows (not found, started, insufficient seats).
 - Cancellation service: ownership, already-cancelled, started-event decisions.

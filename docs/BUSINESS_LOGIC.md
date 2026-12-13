@@ -9,8 +9,9 @@ All rules below are enforced in the backend service layer (and, where noted, by 
 - Email is trimmed, lowercased and must be unique (409 EMAIL_TAKEN otherwise).
 - Password: at least 8 characters, containing a letter and a number; hashed with bcrypt (cost 12); never returned or logged.
 - Public registration always creates role USER. A `role` in the request body is ignored or rejected, so privilege escalation is impossible.
-- Login returns a JWT (payload: user id and role; 1-hour expiry by default). Unknown email and wrong password produce the same 401 INVALID_CREDENTIALS response.
-- Logout is client-side: the token and cached data are discarded.
+- Login returns a short-lived access JWT (payload: user id and role; 15-minute expiry by default) in the response body (kept strictly in memory on the SPA, never in `localStorage`) and sets a rotating opaque refresh token in an `HttpOnly; Secure; SameSite=Strict; Path=/api/auth` cookie backed by SHA-256 hashes in `refresh_tokens`. Unknown email and wrong password produce the same 401 INVALID_CREDENTIALS response.
+- Refresh rotates the cookie inside a database transaction (`revoked_at`, `replaced_by_id`). Replaying an already-rotated token revokes its entire `family_id` and returns 401.
+- Logout (`POST /api/auth/logout`) revokes the refresh token in the database, clears the `HttpOnly` cookie, and discards the in-memory token and cached query data.
 - The first ADMIN is created by the seed script using credentials from environment variables.
 
 ## 2. Role-Based Permissions

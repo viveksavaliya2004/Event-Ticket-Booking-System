@@ -41,11 +41,19 @@ Interactive Swagger UI is served at `/api/docs` (OpenAPI JSON at `/api/docs.json
 ### POST /api/auth/register (public)
 Body: `{ "name": "Asha Patel", "email": "asha@example.com", "password": "Str0ng!Pass" }`
 Rules: name 2 to 100 chars; valid email; password at least 8 chars with a letter and a number. Any `role` field is ignored or rejected; role is always USER.
-Responses: 201 `{ user, token }`; 400 validation; 409 EMAIL_TAKEN.
+Responses: 201 `{ user, token }` + `Set-Cookie: etb_refresh_token=...; HttpOnly; SameSite=Strict; Path=/api/auth`; 400 validation; 409 EMAIL_TAKEN.
 
 ### POST /api/auth/login (public)
 Body: `{ "email": "...", "password": "..." }`
-Responses: 200 `{ user, token }`; 401 INVALID_CREDENTIALS (same message for unknown email and wrong password).
+Responses: 200 `{ user, token }` + `Set-Cookie: etb_refresh_token=...; HttpOnly; SameSite=Strict; Path=/api/auth`; 401 INVALID_CREDENTIALS (same message for unknown email and wrong password).
+
+### POST /api/auth/refresh (public with refresh cookie)
+Reads `etb_refresh_token` cookie, rotates it in PostgreSQL, and issues a new short-lived access token + rotated cookie. Reusing a revoked token revokes its entire token family.
+Responses: 200 `{ user, token }`; 401 UNAUTHENTICATED.
+
+### POST /api/auth/logout (public with optional refresh cookie)
+Revokes the `etb_refresh_token` in PostgreSQL if present and clears the `HttpOnly` cookie.
+Responses: 200 `{ loggedOut: true }`.
 
 ### GET /api/auth/me (authenticated)
 Responses: 200 `{ user }` (id, name, email, role, createdAt); 401.
@@ -114,7 +122,7 @@ Query: `status`, `eventId`, `page`, `limit`. Returns bookings with user (name, e
 
 | Endpoint | Public | USER | ADMIN |
 |---|---|---|---|
-| POST /auth/register, /auth/login | Yes | Yes | Yes |
+| POST /auth/register, /auth/login, /auth/refresh, /auth/logout | Yes | Yes | Yes |
 | GET /auth/me | No | Yes | Yes |
 | GET /events, /events/search, /events/:id | No | Yes | Yes |
 | POST, PUT, DELETE /events, POST /events/:id/add-seats | No | No (403) | Yes |

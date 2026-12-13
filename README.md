@@ -4,7 +4,7 @@ A full-stack, production-quality **Event Ticket Booking System** built with Reac
 
 ## Key Features & Business Rules
 
-- **Authentication & RBAC:** JWT authentication with `bcrypt` (cost 12) password hashing, Zod validation on every request, generic login errors, and strict `USER` / `ADMIN` role enforcement (`USER` registration role cannot be escalated).
+- **Authentication & RBAC:** Short-lived access JWT (15m default, kept strictly in memory in the SPA—never `localStorage`) paired with rotating opaque refresh tokens in `HttpOnly; Secure; SameSite=Strict; Path=/api/auth` cookies backed by SHA-256 hashes in PostgreSQL (`refresh_tokens`, with token-reuse family revocation and DB logout revocation). Uses `bcrypt` (cost 12), Zod validation on every request, generic login errors, and strict `USER` / `ADMIN` role enforcement.
 - **Event Management (Admin):** Create, update, delete (blocked if bookings exist), and add seats to events across `CONCERT`, `CONFERENCE`, `SPORTS`, `THEATRE`, and `OTHER` categories. Event codes are normalized uppercase and guaranteed unique.
 - **Search & Discovery:** Upcoming-only event listing, combinable filters (name, venue, category, inclusive date range, inclusive price range), sorting, and URL-synced pagination.
 - **Atomic Booking & Cancellation (Concurrency-Safe):**

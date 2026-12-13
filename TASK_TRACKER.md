@@ -269,3 +269,4 @@ Each task's description and acceptance criteria come from the matching section o
 | 2026-12-12 | Phase 8–9 Final QA & Coverage | `npm --workspace=backend run test:coverage` | 32 | 0 | 93.11% lines (Services 98.21%) | Zero failures across 9 files; 50-parallel concurrency verified |
 | 2026-12-12 | Phase 8–9 Frontend RTL | `npm --workspace=frontend run test:coverage` | 14 | 0 | 83.43% lines (Components 90.12%) | Zero failures across 5 files |
 | 2026-12-12 | Phase 8–9 Playwright E2E | `npx --workspace=frontend playwright test` | 2 | 0 | E2E | Full user & admin journeys + 6 screenshots verified |
+| 2026-12-13 | HttpOnly Refresh Cookies & In-Memory Auth | `npm --workspace=backend run test:coverage && npm --workspace=frontend run test:coverage && npx --workspace=frontend playwright test` | 56 | 0 | Backend 93.71% (Services 98.10%), Frontend 84.95% | Backend 38/38 + Frontend 16/16 + Playwright E2E 2/2 (zero localStorage, reload refresh, logout DB revocation) |

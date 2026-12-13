@@ -4,7 +4,7 @@ Event Ticket Booking System · PostgreSQL + Prisma · Version 1.0
 
 ## 1. Overview
 
-Three tables: `users`, `events`, `bookings`. IDs are UUIDs. All timestamps are `timestamptz` stored in UTC. Money is `NUMERIC(10,2)`; the API returns it as a decimal string (for example "1499.00") to avoid floating-point errors.
+Four tables: `users`, `events`, `bookings`, `refresh_tokens`. IDs are UUIDs. All timestamps are `timestamptz` stored in UTC. Money is `NUMERIC(10,2)`; the API returns it as a decimal string (for example "1499.00") to avoid floating-point errors.
 
 ## 2. Enums
 
@@ -67,9 +67,23 @@ Table-level CHECK: `(status = 'CANCELLED') = (cancelled_at IS NOT NULL)`.
 
 The price snapshot means later price edits to an event never change existing bookings.
 
+## 5.1 Table: refresh_tokens
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | UUID | PRIMARY KEY |
+| user_id | UUID | NOT NULL, FK to users.id, ON DELETE CASCADE |
+| token_hash | VARCHAR(64) | NOT NULL, UNIQUE (SHA-256 hex digest) |
+| family_id | UUID | NOT NULL (revocation family for reuse detection) |
+| expires_at | TIMESTAMPTZ | NOT NULL |
+| revoked_at | TIMESTAMPTZ | NULL; set on rotation, logout, or family revocation |
+| replaced_by_id | UUID | NULL; points to the rotated successor token |
+| created_at | TIMESTAMPTZ | NOT NULL, default now() |
+
 ## 6. Relationships
 
 - User 1 : N Booking (a user has many bookings; a booking belongs to exactly one user).
+- User 1 : N RefreshToken (a user has many rotating refresh tokens; ON DELETE CASCADE).
 - Event 1 : N Booking (an event has many bookings; a booking belongs to exactly one event).
 - User and Event are related many-to-many through Booking.
 - ON DELETE RESTRICT on both foreign keys: an event with bookings cannot be removed by the database. The service layer checks first and returns 409 EVENT_HAS_BOOKINGS when the event has any booking, confirmed or cancelled, so events that ever had bookings cannot be deleted.

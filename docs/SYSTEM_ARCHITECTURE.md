@@ -24,7 +24,7 @@ The API is stateless: no sessions in memory, so it can scale horizontally. All s
 - **Structure:** `pages/` (route screens), `features/` (auth, events, bookings, admin: each with its components, hooks and API calls), `components/` (shared UI primitives), `layouts/` (public, app and admin shells), `services/` (Axios instance and API modules), `context/` (AuthContext), `hooks/`, `types/`, `utils/`, `routes/`.
 - **Server state** lives in TanStack Query (caching, invalidation after booking or cancellation). **Client state** is limited to the auth context and form state.
 - **Routing:** public routes (landing, login, register), a ProtectedRoute for authenticated pages and an AdminRoute that also checks role ADMIN. The backend remains the authority; route guards are UX only.
-- **Axios interceptors** attach the token and convert error envelopes into typed errors; a 401 clears the session and redirects to login.
+- **Axios interceptors** keep the short-lived access JWT strictly in memory (`inMemoryAccessToken`, never in `localStorage`) and attach it on outgoing requests. Requests use `withCredentials: true` so the `HttpOnly` refresh cookie (`Path=/api/auth`) is sent automatically; on a `401`, the interceptor performs a single-flight `POST /api/auth/refresh` and retries transparently, clearing the session on failure.
 - **Forms** use React Hook Form with Zod schemas that mirror backend validators.
 
 ## 3. Backend Architecture
@@ -46,7 +46,7 @@ Controllers never contain business logic; repositories never contain business ru
 
 ## 4. Database Architecture
 
-Three tables: `users`, `events`, `bookings` (see DATABASE_SCHEMA.md). Seat counts are stored on `events.available_seats` and mutated only through conditional atomic UPDATE statements inside transactions. CHECK constraints guarantee `0 <= available_seats <= total_seats` even if application code has a bug. Prisma Migrate manages schema versions.
+Four tables: `users`, `events`, `bookings`, `refresh_tokens` (see DATABASE_SCHEMA.md). Seat counts are stored on `events.available_seats` and mutated only through conditional atomic UPDATE statements inside transactions. CHECK constraints guarantee `0 <= available_seats <= total_seats` even if application code has a bug. Prisma Migrate manages schema versions.
 
 ## 5. Request-Response Lifecycle
 
@@ -60,11 +60,12 @@ Three tables: `users`, `events`, `bookings` (see DATABASE_SCHEMA.md). Seat count
 
 ## 6. Authentication Flow
 
-1. **Register:** validate, check email uniqueness, hash with bcrypt (cost 12), create user with role USER, return the user and a token.
-2. **Login:** find by email, compare hash, return a JWT (payload: sub, role; expiry 1 hour by default, configurable) plus the user. Failures return the same generic message for unknown email and wrong password.
-3. **Authenticated calls:** `Authorization: Bearer <token>`. The middleware verifies signature and expiry and loads the user so role changes and deletions take effect.
-4. **Logout:** the client deletes the token and clears the query cache (JWTs are stateless; short expiry limits exposure).
-5. **Authorization:** `authorize('ADMIN')` runs after `authenticate`; ownership checks for bookings run in the service layer.
+1. **Register:** validate, check email uniqueness, hash with bcrypt (cost 12), create user with role USER, persist a hashed refresh token (`refresh_tokens`), set an `HttpOnly; Secure; SameSite=Strict; Path=/api/auth` refresh cookie, and return the user plus a short-lived access JWT (15 minutes by default).
+2. **Login:** find by email, compare hash, issue a short-lived access JWT (payload: sub, role; 15 minutes default, configurable) plus a rotating `HttpOnly` refresh cookie. Failures return the same generic message for unknown email and wrong password.
+3. **Refresh (`POST /api/auth/refresh`):** reads the `HttpOnly` refresh cookie, atomically rotates it in a DB transaction (`replaced_by_id`, `revoked_at`), and issues a new access JWT + rotated cookie. Replaying a previously revoked token revokes the entire `family_id` (theft detection) and returns `401`.
+4. **Authenticated calls:** `Authorization: Bearer <token>` (stored only in SPA memory). The middleware verifies signature and expiry and loads the user so role changes and deletions take effect.
+5. **Logout (`POST /api/auth/logout`):** revokes the refresh token in PostgreSQL, clears the `HttpOnly` cookie, and the client clears the in-memory token and query cache.
+6. **Authorization:** `authorize('ADMIN')` runs after `authenticate`; ownership checks for bookings run in the service layer.
 
 ## 7. Booking Workflow
 

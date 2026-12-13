@@ -1,14 +1,14 @@
 # Test Report — Event Ticket Booking System
 
-Generated from actual automated test and verification runs on **2026-12-12**.
+Generated from actual automated test and verification runs on **2026-12-13**.
 
 ## 1. Summary
 
 | Suite                                      | Command                                      | Files | Passed | Failed | Skipped | Coverage                                                               |
 | ------------------------------------------ | -------------------------------------------- | ----- | ------ | ------ | ------- | ---------------------------------------------------------------------- |
-| Backend (Unit + Integration + Concurrency) | `npm --workspace=backend run test:coverage`  | 9     | 32     | 0      | 0       | 93.11% lines, 82.43% branches, 100% functions (Services: 98.21% lines) |
-| Frontend (Component + Route Guard RTL)     | `npm --workspace=frontend run test:coverage` | 5     | 14     | 0      | 0       | 83.43% lines, 64.36% branches (Components: 90.12%, Pages: 87.99%)      |
-| End-to-End (Playwright Chromium)           | `npx --workspace=frontend playwright test`   | 1     | 2      | 0      | 0       | Full-stack live browser flows + 375/768/1280px viewports               |
+| Backend (Unit + Integration + Concurrency) | `npm --workspace=backend run test:coverage`  | 11    | 38     | 0      | 0       | 93.71% lines, 82.84% branches, 100% functions (Services: 98.10% lines) |
+| Frontend (Component + Route Guard RTL)     | `npm --workspace=frontend run test:coverage` | 6     | 16     | 0      | 0       | 84.95% lines, 68.25% branches (Components: 89.58%, Pages: 89.17%)      |
+| End-to-End (Playwright Chromium)           | `npx --workspace=frontend playwright test`   | 1     | 2      | 0      | 0       | Full-stack live browser flows + HttpOnly cookie reload & logout checks |
 | Lint                                       | `npm run lint`                               | —     | Pass   | 0      | —       | 0 errors, 0 warnings                                                   |
 | Formatting                                 | `npm run format:check`                       | —     | Pass   | 0      | —       | All matched files pass Prettier                                        |
 | TypeScript (`strict: true`)                | `npm run typecheck`                          | —     | Pass   | 0      | —       | Backend + Frontend `tsc --noEmit` clean                                |
@@ -28,6 +28,12 @@ All integration tests execute against a dedicated PostgreSQL 17 database (`event
   - `POST /api/auth/register`: email trim/lowercase, bcrypt cost 12 (`$2b$12$`), forced `USER` role even if `role: "ADMIN"` is supplied, duplicate email `409 EMAIL_TAKEN`, validation `400`
   - `POST /api/auth/login`: valid login + generic identical `401 INVALID_CREDENTIALS` for unknown email and wrong password
   - `GET /api/auth/me`: valid Bearer token, missing/malformed/wrong-signature/expired/deleted-user tokens rejected with `401`
+- `tests/integration/auth.refresh.test.ts` (4 tests):
+  - `HttpOnly; SameSite=Strict; Path=/api/auth` refresh cookie issued on register/login; SHA-256 hash stored in `refresh_tokens`
+  - `POST /api/auth/refresh`: issues fresh short-lived access JWT + rotates refresh cookie (`revokedAt` & `replacedById` set)
+  - Replay attack detection: reusing a rotated refresh token triggers family-wide revocation (`401` for both old and newer tokens)
+  - `POST /api/auth/logout`: revokes DB token, clears cookie, and rejects subsequent refresh attempts
+  - Missing, malformed, and expired refresh cookies rejected with `401`
 - `tests/integration/events.api.test.ts` (5 tests) & `tests/integration/events.edge.test.ts` (1 test):
   - `401` unauthenticated & `403` non-admin mutation checks
   - Uppercased `eventCode` normalization & case-insensitive duplicate `409 DUPLICATE_EVENT_CODE`
@@ -53,13 +59,15 @@ All integration tests execute against a dedicated PostgreSQL 17 database (`event
 - `tests/unit/authMiddleware.test.ts` (3 tests): `authorize(Role.ADMIN)` for `USER` (`403`), missing user (`401`), and `ADMIN` (`200`)
 - `tests/unit/bookingLogic.test.ts` (3 tests): Decimal-safe `calculateTotalPrice`, `canCancel` invariant, positive integer ticket schema validation
 - `tests/unit/eventValidators.test.ts` (3 tests): Date/price search range validation, 2-decimal price check, `errorHandler` safe formatting without secret/stack leakage
+- `tests/unit/cookies.test.ts` (2 tests): Cookie header parsing and `HttpOnly; SameSite=Strict` cookie options
 
 ## 3. Frontend Test Breakdown (Vitest + React Testing Library)
 
-- `src/App.test.tsx` (1 test): App shell, header navigation, and landing heading
-- `src/test/EventCard.test.tsx` (3 tests): Low-seat warning badge (`<= 10`), disabled `Book Tickets` button when sold out or started
-- `src/test/BookingFlow.test.tsx` (3 tests): Quantity stepper + live INR total + confirmation dialog submission, `BookingsPage` cancel button visibility (`canCancel`), `ProtectedRoute` and `AdminRoute` redirects
-- `src/test/AuthAndEvents.test.tsx` (4 tests): `LoginPage` validation & error mapping, `RegisterPage` navigation, `EventsPage` error retry + search + empty state, `Header` mobile drawer, `ProfilePage`, `Pagination`, and formatter utilities
+- `src/App.test.tsx` (1 test): App shell, header navigation, `ApnaBooking` landing sections
+- `src/test/AuthRefresh.test.tsx` (2 tests): Zero-`localStorage` session restore via `bootstrapSession`, DB logout revocation, and single-flight `refreshAccessTokenSingleFlight` deduplication across concurrent `401`s
+- `src/test/EventCard.test.tsx` (3 tests): Low-seat warning badge (`<= 10`), availability progress bar, disabled `Book Tickets` button when sold out or started
+- `src/test/BookingFlow.test.tsx` (3 tests): Quantity stepper, quick ticket presets, live INR total + confirmation dialog submission, `BookingsPage` cancel button visibility (`canCancel`), `ProtectedRoute` and `AdminRoute` redirects
+- `src/test/AuthAndEvents.test.tsx` (4 tests): `LoginPage` validation & error mapping, `RegisterPage` navigation, `EventsPage` error retry + quick category chips + collapsible filter drawer + empty state, `Header` mobile drawer, `ProfilePage` activity summary & Copy ID, `Pagination`, and formatter utilities
 - `src/test/AdminPages.test.tsx` (3 tests): `AdminDashboardPage` stats & bookings table, `AdminEventsPage` Add Seats modal & Delete dialog, `AdminEventFormPage` submission, `NotFoundPage`
 
 ## 4. End-to-End Verification (Playwright Chromium)
