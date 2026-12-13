@@ -23,6 +23,11 @@ test.describe('Event Ticket Booking End-to-End', () => {
 
     await expect(page).toHaveURL(/\/events$/);
     await expect(page.getByRole('heading', { name: 'Upcoming Events' })).toBeVisible();
+    // Verify short-lived access token is kept in memory only (nothing persisted in localStorage)
+    expect(await page.evaluate(() => window.localStorage.length)).toBe(0);
+    // Verify page reload preserves session silently via HttpOnly refresh cookie
+    await page.reload();
+    await expect(page).toHaveURL(/\/events$/);
     await page.waitForSelector('article');
     await page.screenshot({
       path: path.join(screenshotsDir, '02-events-desktop.png'),
@@ -75,6 +80,13 @@ test.describe('Event Ticket Booking End-to-End', () => {
 
     await page.setViewportSize({ width: 768, height: 1024 });
     await expect(page.getByRole('heading', { name: 'Upcoming Events' })).toBeVisible();
+
+    // Logout revokes refresh cookie in DB and redirects to /login
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole('button', { name: 'Logout' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto('/events');
+    await expect(page).toHaveURL(/\/login$/);
   });
 
   test('admin flow: dashboard stats, create, add seats, edit, and delete event', async ({

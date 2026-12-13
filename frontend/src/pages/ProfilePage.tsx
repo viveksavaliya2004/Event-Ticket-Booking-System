@@ -40,8 +40,8 @@ export function ProfilePage(): JSX.Element {
 
   if (!user) return <></>;
 
-  const handleLogout = (): void => {
-    logout();
+  const handleLogout = async (): Promise<void> => {
+    await logout();
     void navigate('/login');
   };
 
@@ -194,7 +194,13 @@ export function ProfilePage(): JSX.Element {
                 Admin Dashboard
               </Link>
             )}
-            <Button variant="danger" onClick={handleLogout} className="sm:ml-auto">
+            <Button
+              variant="danger"
+              onClick={() => {
+                void handleLogout();
+              }}
+              className="sm:ml-auto"
+            >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Log out
             </Button>

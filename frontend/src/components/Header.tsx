@@ -30,9 +30,9 @@ export function Header(): JSX.Element {
     };
   }, [drawerOpen]);
 
-  const handleLogout = (): void => {
+  const handleLogout = async (): Promise<void> => {
     setDrawerOpen(false);
-    logout();
+    await logout();
     void navigate('/login');
   };
 
@@ -74,7 +74,13 @@ export function Header(): JSX.Element {
                   {user.name}
                 </span>
               </NavLink>
-              <Button variant="ghost" size="sm" onClick={handleLogout}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  void handleLogout();
+                }}
+              >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 Logout
               </Button>
@@ -180,7 +186,13 @@ export function Header(): JSX.Element {
                     Profile ({user.name})
                   </NavLink>
                   <div className="mt-auto border-t border-slate-200 pt-4">
-                    <Button variant="secondary" className="w-full" onClick={handleLogout}>
+                    <Button
+                      variant="secondary"
+                      className="w-full"
+                      onClick={() => {
+                        void handleLogout();
+                      }}
+                    >
                       <LogOut className="h-4 w-4" aria-hidden="true" />
                       Logout
                     </Button>

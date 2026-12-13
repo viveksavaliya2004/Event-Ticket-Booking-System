@@ -1,47 +1,44 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, type JSX, type ReactNode } from 'react';
-import { registerUnauthorizedHandler, TOKEN_STORAGE_KEY } from '../services/apiClient';
+import { registerUnauthorizedHandler, setAccessToken } from '../services/apiClient';
 import { authApi, type LoginPayload, type RegisterPayload } from '../services/authApi';
 import type { User } from '../types/api';
 import { AuthContext } from './authContextStore';
 
 export function AuthProvider({ children }: { children: ReactNode }): JSX.Element {
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_STORAGE_KEY));
+  const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(() =>
-    Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)),
-  );
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
+  const clearClientSession = useCallback(() => {
+    setAccessToken(null);
     setToken(null);
     setUser(null);
     queryClient.clear();
   }, [queryClient]);
 
-  useEffect(() => {
-    registerUnauthorizedHandler(logout);
-  }, [logout]);
-
-  useEffect(() => {
-    if (!token) {
-      setIsLoading(false);
-      return;
+  const logout = useCallback(async (): Promise<void> => {
+    try {
+      await authApi.logout();
+    } finally {
+      clearClientSession();
     }
+  }, [clearClientSession]);
 
+  useEffect(() => {
+    registerUnauthorizedHandler(clearClientSession);
+  }, [clearClientSession]);
+
+  useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
-    authApi
-      .me()
-      .then((me) => {
-        if (!cancelled) {
-          setUser(me);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          logout();
+    void authApi
+      .bootstrapSession()
+      .then((session) => {
+        if (!cancelled && session) {
+          setToken(session.token);
+          setUser(session.user);
         }
       })
       .finally(() => {
@@ -53,11 +50,10 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
     return () => {
       cancelled = true;
     };
-  }, [token, logout]);
+  }, []);
 
   const login = useCallback(async (payload: LoginPayload): Promise<User> => {
     const res = await authApi.login(payload);
-    localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
     setToken(res.token);
     setUser(res.user);
     return res.user;
@@ -65,7 +61,6 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
 
   const register = useCallback(async (payload: RegisterPayload): Promise<User> => {
     const res = await authApi.register(payload);
-    localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
     setToken(res.token);
     setUser(res.user);
     return res.user;
