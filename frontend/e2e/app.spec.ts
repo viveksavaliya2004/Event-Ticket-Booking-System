@@ -105,6 +105,35 @@ test.describe('Event Ticket Booking End-to-End', () => {
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
     await expect(page.getByText('Total Events')).toBeVisible();
+
+    // Verify all 6 KPI boxes are clickable and display responsive details on desktop & 360px mobile
+    for (const boxName of [
+      /Total Events/i,
+      /Upcoming Events/i,
+      /Total Bookings/i,
+      /Confirmed Bookings/i,
+      /Cancelled Bookings/i,
+      /Available Seats/i,
+    ]) {
+      await page.getByRole('button', { name: boxName }).click();
+      await expect(page.locator('#kpi-detail-panel')).toBeVisible();
+    }
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(page.locator('#kpi-detail-panel')).toBeVisible();
+    await page.getByRole('button', { name: 'Close KPI details' }).click();
+    await expect(page.locator('#kpi-detail-panel')).not.toBeVisible();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole('button', { name: /Available Seats/i }).click();
+    await expect(page.locator('#kpi-detail-panel')).toBeVisible();
+    const dismissToast = page.getByRole('button', { name: 'Dismiss notification' });
+    if (await dismissToast.count()) {
+      await dismissToast.first().click();
+    }
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
     await page.screenshot({
       path: path.join(screenshotsDir, '05-admin-dashboard.png'),
       fullPage: true,

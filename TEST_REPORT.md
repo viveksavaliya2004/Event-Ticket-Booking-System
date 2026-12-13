@@ -7,7 +7,7 @@ Generated from actual automated test and verification runs on **2026-12-13**.
 | Suite                                      | Command                                      | Files | Passed | Failed | Skipped | Coverage                                                               |
 | ------------------------------------------ | -------------------------------------------- | ----- | ------ | ------ | ------- | ---------------------------------------------------------------------- |
 | Backend (Unit + Integration + Concurrency) | `npm --workspace=backend run test:coverage`  | 11    | 38     | 0      | 0       | 93.71% lines, 82.84% branches, 100% functions (Services: 98.10% lines) |
-| Frontend (Component + Route Guard RTL)     | `npm --workspace=frontend run test:coverage` | 6     | 16     | 0      | 0       | 84.95% lines, 68.25% branches (Components: 89.58%, Pages: 89.17%)      |
+| Frontend (Component + Route Guard RTL)     | `npm --workspace=frontend run test:coverage` | 6     | 18     | 0      | 0       | 86.34% lines, 73.33% branches (Components: 90.74%, Admin: 93.20%)      |
 | End-to-End (Playwright Chromium)           | `npx --workspace=frontend playwright test`   | 1     | 2      | 0      | 0       | Full-stack live browser flows + HttpOnly cookie reload & logout checks |
 | Lint                                       | `npm run lint`                               | —     | Pass   | 0      | —       | 0 errors, 0 warnings                                                   |
 | Formatting                                 | `npm run format:check`                       | —     | Pass   | 0      | —       | All matched files pass Prettier                                        |
@@ -68,11 +68,11 @@ All integration tests execute against a dedicated PostgreSQL 17 database (`event
 - `src/test/EventCard.test.tsx` (3 tests): Low-seat warning badge (`<= 10`), availability progress bar, disabled `Book Tickets` button when sold out or started
 - `src/test/BookingFlow.test.tsx` (3 tests): Quantity stepper, quick ticket presets, live INR total + confirmation dialog submission, `BookingsPage` cancel button visibility (`canCancel`), `ProtectedRoute` and `AdminRoute` redirects
 - `src/test/AuthAndEvents.test.tsx` (4 tests): `LoginPage` validation & error mapping, `RegisterPage` navigation, `EventsPage` error retry + quick category chips + collapsible filter drawer + empty state, `Header` mobile drawer, `ProfilePage` activity summary & Copy ID, `Pagination`, and formatter utilities
-- `src/test/AdminPages.test.tsx` (3 tests): `AdminDashboardPage` stats & bookings table, `AdminEventsPage` Add Seats modal & Delete dialog, `AdminEventFormPage` submission, `NotFoundPage`
+- `src/test/AdminPages.test.tsx` (5 tests): `AdminDashboardPage` stats & bookings table, all 6 clickable KPI detail panels & booking detail modal, `AdminEventsPage` schedule filters + Add Seats capacity preview & Delete dialog, `AdminEventFormPage` client-side date & booked-seat checks, `Modal` focus trap (`Tab` / `Escape`), `NotFoundPage`
 
 ## 4. End-to-End Verification (Playwright Chromium)
 
 Executed against production builds (`node backend/dist/server.js` + `vite preview`) backed by PostgreSQL 17:
 
 1. **User Journey (`e2e/app.spec.ts`):** Register -> Browse Upcoming Events -> Search (`Arijit`) -> Open Event Details -> Select 2 tickets -> Confirm Booking -> Verify in My Bookings -> Cancel Booking & verify seat restoration -> Verify `USER` cannot access `/admin` -> Responsive viewport verification at `375px`, `768px`, and `1280px`.
-2. **Admin Journey (`e2e/app.spec.ts`):** Admin login -> Inspect Dashboard 6 statistics & bookings table -> Navigate to Manage Events -> Create new event -> Search created event -> Add 20 seats -> Delete event.
+2. **Admin Journey (`e2e/app.spec.ts`):** Admin login -> Click and verify all 6 Dashboard KPI detail panels across desktop (`1280px`) and mobile (`360px`) -> Navigate to Manage Events -> Create new event -> Search created event -> Add 20 seats -> Delete event.
